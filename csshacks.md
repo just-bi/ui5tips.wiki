@@ -3,3 +3,5 @@ The UI5 look and feel is highly standardized and this is one of its benefits - e
 But sometimes, a little css can improve the look, and sometimes the feel of certain ui5 controls, widgets and layouts. These tips can be used as is or provide some inspiration to try your own ui5 css hacks. 
 
 Examples in this category include:
+
+* [TabContainerItem Close Button](../csshacks-tabcontaineritem-closebuttons): suppress the close buttons on the sap.m.TabContainerItem
