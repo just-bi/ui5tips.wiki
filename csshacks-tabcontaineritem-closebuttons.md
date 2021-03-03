@@ -34,8 +34,8 @@ Obviously, it would be strange if we'd always prevent the tab from being closed:
 
 But the use case I frequently encounter is that the tab should not be closeable in the first place. While suppressing the close action would ensure the tab is never closed but it would confuse and anger the user as the close button itself would still be there, only inviting them to perform an action that can never be fulfilled.
 
-# Using another Tabcontrol
-One may suggest to use the [`sap.m.IconTabBar`](https://sapui5.hana.ondemand.com/#/api/sap.m.IconTabBar) widget instead of the `sap.m.TabContainer`. The `sap.m.IconTabBar` takes [`sap.m.IconTabFilter`](https://sapui5.hana.ondemand.com/#/api/sap.m.IconTabFilter)'s in its items collection, and these do not have a close button. 
+# Using the other Tab widget
+One might suggest to use the [`sap.m.IconTabBar`](https://sapui5.hana.ondemand.com/#/api/sap.m.IconTabBar) widget instead of the `sap.m.TabContainer`. The `sap.m.IconTabBar` takes [`sap.m.IconTabFilter`](https://sapui5.hana.ondemand.com/#/api/sap.m.IconTabFilter)'s in its items collection, and these do not have a close button. 
 
 Now, in some cases the `sap.m.IconTabBar`/`sap.m.IconTabFilter` may suit your needs and then you're fine. However I find that it has a number of other drawbacks (which I won't get into here). 
 
