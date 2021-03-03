@@ -1,6 +1,6 @@
 UI5 apps always take a little time to load. If you don't take any precautions, the user will be looking at a blank screen while the app is loading. 
 
-It is fairly simple to add a splash screen and loading indiciator to improve the user experience. This will give your app a more professional appearance, and it will cost minimal effort. 
+It is fairly simple to add a splash screen and loading indicator to improve the user experience. This will give your app a more professional appearance, and it will cost minimal effort. 
 
 This sample shows you exactly how to do this.
 
