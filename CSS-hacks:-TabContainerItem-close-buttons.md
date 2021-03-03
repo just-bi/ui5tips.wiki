@@ -104,7 +104,7 @@ Because the `CusomtData`'s `writeToDom` property is set to `true`, ui5 will gene
 ```html
 data-noclosebutton='true'
 ```
-And in our [`ui5-customization.css` file](), the following rule is intended to pick that up and hide the close button:
+And in our [`ui5-customization.css` file](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/css/ui5-customization.css#L41), the following rule is intended to pick that up and hide the close button:
 ```css
 div.sapMTabContainer > .sapMTabStripContainer > .sapMTabStrip > .sapMTSTabsContainer > .sapMTSTabs > .sapMTabStripItem[data-noclosebutton='true'] > .sapMTSItemCloseBtnCnt {
   visibility: hidden;  
@@ -115,4 +115,37 @@ As you can see it is very similar to the rule we used to hide all close buttons 
 .sapMTabStripItem[data-noclosebutton='true']
 ```
 The screenshot below shows what it looks like in the app. Note that the tab named "Default" has the close button as usual, but the one named "No Close Button - the one with the custom data attribute - does not show a close button:![Individual TabContainerItem with a hidden close button.](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/images/TabContainerItem_noCloseButton.png?raw=true)
+
 ## Showing an individual close button
+The final hack in this sample combines the style class and the custom data attribute. CSS allows us to write a selector that takes both the presence of the css style class as well as the presence of a html data attribute into account. We can put this to good use if we want to have a `sap.m.TabContainer` that hides all close buttons by default, but undo the hiding of the close button of specific `sap.m.TabContainerItem`'s, based on the value of a data attribute (which is in turn controlled by the ui5 Custom Data feature).
+
+You an see this in action in the [`TabContainerItemWithHiddenCloseButtons.fragment.xml` file](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/components/app/TabContainerItemWithHiddenCloseButtons.fragment.xml) of the example:```xml
+<m:TabContainer 
+  class="noCloseButtons"
+>
+  <m:items>
+
+    <m:TabContainerItem name="Default">
+     ...
+    </m:TabContainerItem>
+
+    <m:TabContainerItem name="Show Close Button">
+      <m:customData>
+        <core:CustomData key="noCloseButton" value="false" writeToDom="true" />
+      </m:customData>
+      ..
+    </m:TabContainerItem>
+
+  </m:items>
+</m:TabContainer>
+```
+Again the second `sap.m.TabContainerItem` has a `CustomData` item with the key `noCloseButton`, but now the value is `true` so as to override the effect of the `noCloseButtons` style class applied to the `sap.m.TabContainer`. 
+
+In our our [`ui5-customization.css` file](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/css/ui5-customization.css#L57), the following rule is intended to pick that up and show the close button:
+```css
+div.sapMTabContainer > .sapMTabStripContainer > .sapMTabStrip > .sapMTSTabsContainer > .sapMTSTabs > .sapMTabStripItem[data-noclosebutton='false'] > .sapMTSItemCloseBtnCnt {
+  visibility: visible;  
+}
+```
+The screenshot below shows what it looks like when you run the sample application:
+![Show the close button in an individual TabContainerItem, overriding the effect of the noCloseButtons style class of the sap.m.TabContainer.](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/images/TabContainerItem_noCloseButton_false.png?raw=true)
