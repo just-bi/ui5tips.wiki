@@ -54,3 +54,27 @@ With this tip you can:
 * show the close button on an individual `sap.m.TabContainerItem` in case the close buttons are hidden by default on the `sap.m.TabContainer`
 
 All this functionality requires the inclusion of some css. In the sample this is all isolated in a single [`ui5-customization.css` file](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/css/ui5-customization.css), which is included into the application by [declaring it the manifest.json](https://sapui5.hana.ondemand.com/1.32.7/docs/guide/723f4b2334e344c08269159797f6f796.html).
+
+## Hiding all close buttons
+To hide all the close buttons for all `sap.m.TabContainerItem` in the items collection of a particular `sap.m.TabContainer`, simply add the `noCloseButtons` style class:
+```xml
+<m:TabContainer 
+  class="noCloseButtons" 
+>
+  <m:items>
+    <!-- note: close button will be hidden by default for each m:TabContainerItem -->
+    ...
+  </m:items>
+</m:TabContainer>
+```
+The `noCloseButtons` class is defined like this in the `ui5-customization.css` file: 
+```css
+div.sapMTabContainer.noCloseButtons > .sapMTabStripContainer > .sapMTabStrip > .sapMTSTabsContainer > .sapMTSTabs > .sapMTabStripItem > .sapMTSItemCloseBtnCnt {
+  visibility: hidden;  
+}
+```
+In the sample application, you can see this behavior in action in the [App.view.xml](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/components/app/App.view.xml). This contains the code for the outermost tabcontainer.
+
+A screenshot is shown below and as you can see both tabs ("Hide individually" and "Show individually") do not have a close button:![Hiding the close buttons on a sap.m.TabContainer by applying the noCloseButtons css class.](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/images/TabContainer_noCloseButtons.png?raw=true)
+## Hiding an individual close button
+## Showing an individual close button
