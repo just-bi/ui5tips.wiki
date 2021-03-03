@@ -4,7 +4,7 @@ Tabs can be added via [the items aggregation](https://openui5.hana.ondemand.com/
 
 While this control generally suits my needs, it has one feature I find problematic: each tabs always has a close button, which appears as a little 'X' icon in the right side of the tab. If the user clicks it, it will actually 'close' the tab, that is: the respective `sap.m.TabContainerItem` will be removed from the TabContainer.
 
-See the screenshot below to see what the default looks like:![default sap.m.TabContainer with close buttons on each tab.](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/images/DefaultTabContainer_closebutton.png?raw=true)
+See the screenshot below to see what the default looks like (close buttons highligthed in red):![default sap.m.TabContainer with close buttons on each tab.](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/images/DefaultTabContainer_closebutton.png?raw=true)
 
 # Suppressing the close action
 The openui5 samples show how you can suppress that behavior: you can write an event handler for [the `itemClose` event]( https://sapui5.hana.ondemand.com/#/api/sap.m.TabContainer%23events/itemClose), and then call [the `preventDefault()` method](https://sapui5.hana.ondemand.com/#/api/sap.ui.base.Event%23methods/preventDefault) on the event:
