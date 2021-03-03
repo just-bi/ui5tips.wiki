@@ -119,7 +119,8 @@ The screenshot below shows what it looks like in the app. Note that the tab name
 ## Showing an individual close button
 The final hack in this sample combines the style class and the custom data attribute. CSS allows us to write a selector that takes both the presence of the css style class as well as the presence of a html data attribute into account. We can put this to good use if we want to have a `sap.m.TabContainer` that hides all close buttons by default, but undo the hiding of the close button of specific `sap.m.TabContainerItem`'s, based on the value of a data attribute (which is in turn controlled by the ui5 Custom Data feature).
 
-You an see this in action in the [`TabContainerItemWithHiddenCloseButtons.fragment.xml` file](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/components/app/TabContainerItemWithHiddenCloseButtons.fragment.xml) of the example:```xml
+You an see this in action in the [`TabContainerItemWithHiddenCloseButtons.fragment.xml` file](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/components/app/TabContainerItemWithHiddenCloseButtons.fragment.xml) of the example:
+```xml
 <m:TabContainer 
   class="noCloseButtons"
 >
