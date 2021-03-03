@@ -67,14 +67,52 @@ To hide all the close buttons for all `sap.m.TabContainerItem` in the items coll
   </m:items>
 </m:TabContainer>
 ```
-The `noCloseButtons` class is defined like this in the `ui5-customization.css` file: 
+This works because the `class` property in the ui5 xml view is rendered to the html dom directly. So whatever html elements that ui5 creates to implement the TabControl widget will then be selectable with a class selector in css, and this is how we can relatively simply influence the look of our TabContainer through css.
+
+In our `ui5-customization.css` file, this is how we use `noCloseButtons` class to hide the buttons: 
 ```css
 div.sapMTabContainer.noCloseButtons > .sapMTabStripContainer > .sapMTabStrip > .sapMTSTabsContainer > .sapMTSTabs > .sapMTabStripItem > .sapMTSItemCloseBtnCnt {
   visibility: hidden;  
 }
 ```
-In the sample application, you can see this behavior in action in the [App.view.xml](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/components/app/App.view.xml). This contains the code for the outermost tabcontainer.
+(Note the initial selector, `div.sapMTabContainer.`**`noCloseButtons`** and the chain of `>` child selectors which target the actual bit of html that is used to render the close button, which is simply hidden by setting the css `visibility` property to `hidden`.)
 
-A screenshot is shown below and as you can see both tabs ("Hide individually" and "Show individually") do not have a close button:![Hiding the close buttons on a sap.m.TabContainer by applying the noCloseButtons css class.](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/images/TabContainer_noCloseButtons.png?raw=true)
+In the sample application, you can see this behavior in action in the [App.view.xml](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/components/app/App.view.xml). This contains the code for the outermost tabcontainer. A screenshot is shown below and as you can see both tabs ("Hide individually" and "Show individually") do not have a close button:![Hiding the close buttons on a sap.m.TabContainer by applying the noCloseButtons css class.](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/images/TabContainer_noCloseButtons.png?raw=true)
+
 ## Hiding an individual close button
+If we can add a custom css class to `sap.m.TabContainer` to hide all close buttons, then surely it should be possible to follow the same approach for an individual `sap.m.TabContainerItem`, right? Yes, it should, [but sadly, we cannot](https://github.com/SAP/openui5/issues/2946). (The reason is that `sap.m.TabContainer` is a subclass of `sap.m.Control`, which provides a [`addStyleClass()` method](https://sapui5.hana.ondemand.com/#/api/sap.ui.core.Control%23methods/addStyleClass), whereas `sap.m.TabContainerItem` is a subclass of [`sap.ui.core.Element`](https://sapui5.hana.ondemand.com/#/api/sap.ui.core.Element), which does not have such a method)
+
+Now, let's take a step back and think about how we used the css style class on the `sap.m.TabContainer` to hide all the close buttons. By setting the custom css style class on the `sap.m.TabContainer`, the html dom was changed to include the custom class, and we could then use that in a css selector.
+
+So even if we cannot apply a css style class to a `sap.m.TabContainerItem`, might there be another way that would allow us to influence how ui5 writes the html dom so we may write a css selector in our custom css? It turns out that such a feature exists in the shape of a feature called [ui5 custom data](https://sapui5.hana.ondemand.com/1.36.6/docs/guide/1ef9fefa2a574735957dcf52502ab8d0.html).
+
+The [custom data aggregation](https://sapui5.hana.ondemand.com/#/api/sap.ui.core.Element%23aggregations) is provided by `sap.ui.core.Element` and thus available to its subclasses, including `sap.m.TabContainerItem`. A [custom data item](https://sapui5.hana.ondemand.com/#/api/sap.ui.core.CustomData) is an arbitrary key/value pair, and by setting its [`writeToDom` property](https://sapui5.hana.ondemand.com/#/api/sap.ui.core.CustomData%23constructor), ui5 will render it to the html dom as a [html data attribute](https://developer.mozilla.org/en-US/docs/Learn/HTML/Howto/Use_data_attributes).
+
+To see what it looks like in our sample, take a look at [`TabContainerItemWithHiddenCloseButton.fragent.xml`](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/components/app/TabContainerItemWithHiddenCloseButton.fragment.xml#L45), which uses it to hide the close button in the second `sap.m.TabContainerItem`, in an otherwise normal `sap.m.TabContainer`:
+```xml
+<m:TabContainerItem
+  id="item2"
+  name="No Close Button"
+>
+  <m:customData>
+    <core:CustomData writeToDom="true" key="noCloseButton" value="true"/>
+  </m:customData>
+  ...
+</m:TabContainerItem>
+```
+Because the `CusomtData`'s `writeToDom` property is set to `true`, ui5 will generate a html data attribute to the html dom that looks something like this:
+```html
+data-noclosebutton='true'
+```
+And in our [`ui5-customization.css` file](), the following rule is intended to pick that up and hide the close button:
+```css
+div.sapMTabContainer > .sapMTabStripContainer > .sapMTabStrip > .sapMTSTabsContainer > .sapMTSTabs > .sapMTabStripItem[data-noclosebutton='true'] > .sapMTSItemCloseBtnCnt {
+  visibility: hidden;  
+}
+```
+As you can see it is very similar to the rule we used to hide all close buttons on any `sap.m.TabContainer` having the `noCloseButtons` class, except now the class is missing and instead we use a css predicate selector based on the data attribute:
+```css
+.sapMTabStripItem[data-noclosebutton='true']
+```
+The screenshot below shows what it looks like in the app. Note that the tab named "Default" has the close button as usual, but the one named "No Close Button - the one with the custom data attribute - does not show a close button:![Individual TabContainerItem with a hidden close button.](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/images/TabContainerItem_noCloseButton.png?raw=true)
 ## Showing an individual close button
