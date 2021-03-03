@@ -42,6 +42,15 @@ Now, in some cases the `sap.m.IconTabBar`/`sap.m.IconTabFilter` may suit your ne
 Besides, the `sap.m.IconTabBar` introduces a similar problem, but the other way around: whereas we cannot get rid of the close button in the `sap.m.TabContainer`, we cannot ever have a close button in the `sap.m.IconTabBar`. What we really want, is a property or something like that, which will let us control whether the tab will have a close button or not. 
 
 # CSS to the rescue
-Normally, one would have to extend a ui5 control to add a property, and attach some code so that setting the propery will have some influence on the behavior of the control. While that is probably possible (I haven't tried it for this case), it does seem like an extraordinary measure for such a humble request.
+In the previous section we argued that we'd really like to be able to control for each individual tab whether they have a close action at all, for example, by setting a property. 
 
-I found that a similar effect can be achieved with some custom CSS in combination with standard ui5 features. That's what this entire sample is about.
+To add a property one would normally have to extend a ui5 control, and attach some code so that the property setting can somehow influence the behavior of the control - in this case, control whether or not the close button will be displayed. While this is probably possible (I haven't tried it for this case), it does seem like an extraordinary measure for such a humble request.
+
+I found that a similar effect can be achieved by [applying some custom CSS](https://sapui5.hana.ondemand.com/1.32.7/docs/guide/723f4b2334e344c08269159797f6f796.html) in combination with standard ui5 features. That's what this entire sample is about.
+
+With this tip you can:
+* hide all close buttons for an entire `sap.m.TabContainer`
+* hide the close button on an individual `sap.m.TabContainerItem`
+* show the close button on an individual `sap.m.TabContainerItem` in case the close buttons are hidden by default on the `sap.m.TabContainer`
+
+All this functionality requires the inclusion of some css. In the sample this is all isolated in a single [`ui5-customization.css` file](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/css/ui5-customization.css), which is included into the application by [declaring it the manifest.json](https://sapui5.hana.ondemand.com/1.32.7/docs/guide/723f4b2334e344c08269159797f6f796.html).
