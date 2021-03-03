@@ -1,8 +1,8 @@
 The [`sap.m.TabContainer`](https://openui5.hana.ondemand.com/#/api/sap.m.TabContainer) provides a simple, no-nonsense widget to build a tabbed user interface (check out [the samples](https://openui5.hana.ondemand.com/entity/sap.m.TabContainer)).
 
-Individual tabs can be added via [the items aggregation](https://openui5.hana.ondemand.com/api/sap.m.TabContainer#aggregations), which should contain a collection of [`sap.m.TabContainerItem`](https://openui5.hana.ondemand.com/#/api/sap.m.TabContainerItem)'s.
+Tabs can be added via [the items aggregation](https://openui5.hana.ondemand.com/api/sap.m.TabContainer#aggregations), which should contain a collection of [`sap.m.TabContainerItem`](https://openui5.hana.ondemand.com/#/api/sap.m.TabContainerItem)'s.
 
-While this control generally suits my needs, it has one feature I find problematic: the individual tabs always have a close button, which appears as a little 'X' icon in the right side of the tab. If the user clicks it, it will actually 'close' that tab as well, that is: the respective `sap.m.TabContainerItem` will be removed from the TabContainer.
+While this control generally suits my needs, it has one feature I find problematic: each tabs always has a close button, which appears as a little 'X' icon in the right side of the tab. If the user clicks it, it will actually 'close' the tab, that is: the respective `sap.m.TabContainerItem` will be removed from the TabContainer.
 
 See the screenshot below to see what the default looks like:![default sap.m.TabContainer with close buttons on each tab.](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/images/DefaultTabContainer_closebutton.png?raw=true)
 
