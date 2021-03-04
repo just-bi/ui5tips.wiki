@@ -55,6 +55,8 @@ With this tip you can:
 
 All this functionality requires the inclusion of some css. In the sample this is all isolated in a single [`ui5-customization.css` file](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/css/ui5-customization.css), which is included into the application by [declaring it the manifest.json](https://sapui5.hana.ondemand.com/1.32.7/docs/guide/723f4b2334e344c08269159797f6f796.html).
 
+You can review the code and play with it yourself with [the tabcontainer app](https://github.com/just-bi/ui5tips/tree/main/tabcontainer). Simply expose the folder and its contents with a webserver and navigate to its index.html page.
+
 # Hiding all close buttons
 To hide all the close buttons for all `sap.m.TabContainerItem` in the items collection of a particular `sap.m.TabContainer`, simply add the `noCloseButtons` style class:
 ```xml
