@@ -1,3 +1,6 @@
+This tip is about how to change the look and feel of the [`sap.m.TabContainer`](https://openui5.hana.ondemand.com/#/api/sap.m.TabContainer) control. The [sample application](https://github.com/just-bi/ui5tips/tree/main/tabcontainer) that illustrates this tip is in the [`tabcontainer` directory](https://github.com/just-bi/ui5tips/tree/main/tabcontainer). Simply expose the contents of this directory with your webserver, and navigate to the [`index.html` page](https://github.com/just-bi/ui5tips/blob/main/tabcontainer/index.html).
+
+# The `sap.m.TabContainer` control
 The [`sap.m.TabContainer`](https://openui5.hana.ondemand.com/#/api/sap.m.TabContainer) provides a simple, no-nonsense widget to build a tabbed user interface (check out [the samples](https://openui5.hana.ondemand.com/entity/sap.m.TabContainer)).
 
 Tabs can be added via [the items aggregation](https://openui5.hana.ondemand.com/api/sap.m.TabContainer#aggregations), which should contain a collection of [`sap.m.TabContainerItem`](https://openui5.hana.ondemand.com/#/api/sap.m.TabContainerItem)'s.
