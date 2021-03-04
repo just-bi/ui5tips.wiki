@@ -54,6 +54,7 @@ We can now refer to the `bufferedEventHandler` utility through the local variabl
 The controller uses the `bufferedEventHandler` utility in the `initSearchField()` method. This called from the controller's standard [`onInit()` lifecycle method](https://openui5.hana.ondemand.com/#/api/sap.ui.core.mvc.Controller%23methods/onInit), which is called just once for the [`Controller`](https://openui5.hana.ondemand.com/#/api/sap.ui.core.mvc.Controller) instance:
 
 ```javascript
+    ...
     onInit: function() {
       this.initSearchField();
     },
