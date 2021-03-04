@@ -4,6 +4,8 @@ A very common scenario is doing a search in response to the [`liveChange` event]
 
 So, rather than firing a query to the backend for each and every keystroke, it makes more sense to buffer these events, and react to only the last one. The bufferedEventHandler utility helps you to do just that in a generic and reusable way.
 
+The `liveSearch` scenario may not be always be a convincing use case. For example, if the query is done against a client model rather than a remote backend system then it might not actually be a problem to re-issue the query for every keystroke. But there are some other scenarios that benefit from event buffering. We will encounter one such case in the tip about [Persisting UI State](../Persistent-UI-State).
+
 # The BufferedEventHandler sample app
 The bufferedEventHandler sample app illustrates the scenario from the introduction. It consists of a single page showing mockup company data in a [`sap.ui.table.Table`](https://openui5.hana.ondemand.com/#/api/sap.ui.table.Table). A screenshot is shown below:
 
