@@ -41,40 +41,40 @@ Of course, you can use the `sap.ui.util.Storage` utility directly and code your 
 # UI5 models
 Models are a way to achieve managed data access. A model manages a particular collection of data, and can be shared across multiple elements of the application, or even be accessible to all elements of the application. For example, both the Product List and the Shopping List are each managed by their own model, which are declared in the application's [`manifest.json`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/manifest.json):
 ```json
+  ...,
+  "models": {
     ...,
-    "models": {
-      ...,
-      "products": {
-        "type": "sap.ui.model.json.JSONModel",
-        "dataSource": "products"
-      },
-      "shoppingList": {
-        "type": "ui5tips.utils.LocalStorageJSONModel",
-        "dataSource": "shoppingListTemplate"
-      }
+    "products": {
+      "type": "sap.ui.model.json.JSONModel",
+      "dataSource": "products"
     },
-    ...
+    "shoppingList": {
+      "type": "ui5tips.utils.LocalStorageJSONModel",
+      "dataSource": "shoppingListTemplate"
+    }
+  },
+  ...
 ```
 
 The model can be observed by listening to its events, and this allows different parts of the application to react whenever something interesting happens to the state of the model - i.e. when its data is manipulated. For example, in [`MainPage.controller.js`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/components/mainpage/MainPage.controller.js), an even handler is attached to listen to the Shopping list's `dirtyStateChange` and `propertyChange` events, which in turn control certain aspects of the screen logic, such as enabling and disabling the Save and Undo buttons:
 ```javascript
-    ...,
-    initShoppingListModelHandlers: function(){
-      var shoppingListModel = this.getShoppingListModel();
-      shoppingListModel.attachDirtyStateChange(function(event){
-        this.dirtyStateChanged(event.getParameters());
-      }, this);
-      shoppingListModel.attachPropertyChange(function(event){
-        var path = event.getParameter('path');
-        var context = event.getParameter('context');
-        var itemsPath = '/items';
+  ...,
+  initShoppingListModelHandlers: function(){
+    var shoppingListModel = this.getShoppingListModel();
+    shoppingListModel.attachDirtyStateChange(function(event){
+      this.dirtyStateChanged(event.getParameters());
+    }, this);
+    shoppingListModel.attachPropertyChange(function(event){
+      var path = event.getParameter('path');
+      var context = event.getParameter('context');
+      var itemsPath = '/items';
 
-        if (path === itemsPath || context && context.getPath() === itemsPath) {
-          this.itemsChanged(shoppingListModel.getProperty(itemsPath));
-        }          
-      }, this);
-    },
-    ...
+      if (path === itemsPath || context && context.getPath() === itemsPath) {
+        this.itemsChanged(shoppingListModel.getProperty(itemsPath));
+      }          
+    }, this);
+  },
+  ...
 ```
 
 # Data Binding
@@ -83,6 +83,7 @@ In Ui5, databinding is a mechanism that lets you declaratively construct objects
 Some examples include:
 * The actual data in both the Product List and Shopping List. Both these are implemented using a [`sap.ui.table.Table` control](https://openui5.hana.ondemand.com/api/sap.ui.table.Table), which only support adding rows through data binding. For example, take a look at [`ShoppingList.fragment.xml`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/components/mainpage/ShoppingList.fragment.xml) to see how it gets its rows from the Shopping List model: 
 ```xml
+  ..
   <table:Table
     id="shoppingList"      
     title="Shopping List"
@@ -100,39 +101,43 @@ Some examples include:
 (This example basically says: create a row in the shopping list for each item in the shopping list model)
 * The Product List's row action shows a full or empty shopping cart, depending upon whether the product is already in the shopping list. This is achieved in [`Products.fragment.xml`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/components/mainpage/Products.fragment.xml) with databinding, which passes the current product and the items from the shopping list to the controller's `getShoppingCartRowActionIconSource` formatter function: 
 ```xml
-        <table:RowActionItem
-          binding="{shoppingList>/items}"
-          icon="{
-            parts: [
-              {path: 'products>'},
-              {path: 'shoppingList>'}
-            ],
-            formatter: '.getShoppingCartRowActionIconSource'
-          }"
-          text="Add to Cart"
-          press="onCartButtonPressed"
-        />            
+  ...
+  <table:RowActionItem
+    binding="{shoppingList>/items}"
+    icon="{
+      parts: [
+        {path: 'products>'},
+        {path: 'shoppingList>'}
+      ],
+      formatter: '.getShoppingCartRowActionIconSource'
+    }"
+    text="Add to Cart"
+    press="onCartButtonPressed"
+  />
+  ...  
 ```
 * In [`ShoppingList.fragment.xml`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/components/mainpage/ShoppingList.fragment.xml), the state of the Submit and Clear buttons is enabled depending upon whether the shopping list has any items:
 ```xml
-        <m:contentMiddle>
-          <m:Button 
-            id="approvalButton"
-            icon="sap-icon://cart-approval"
-            tooltip="Send Order"
-            enabled="{= ${shoppingList>/items}.length &gt; 0 &amp;&amp; ${shoppingList>/items/0} !== undefined }"
-            press="onApproveButtonPressed"
-          />
-        </m:contentMiddle>
-        <m:contentRight>
-          <m:Button 
-            id="clearAllButton"
-            icon="sap-icon://clear-all"
-            tooltip="Clear Shoppinglist"
-            enabled="{= ${shoppingList>/items}.length &gt; 0 &amp;&amp; ${shoppingList>/items/0} !== undefined}"
-            press="onClearButtonPressed"
-          />
-        </m:contentRight>
+  ...
+  <m:contentMiddle>
+    <m:Button 
+      id="approvalButton"
+      icon="sap-icon://cart-approval"
+      tooltip="Send Order"
+      enabled="{= ${shoppingList>/items}.length &gt; 0 &amp;&amp; ${shoppingList>/items/0} !== undefined }"
+      press="onApproveButtonPressed"
+    />
+  </m:contentMiddle>
+  <m:contentRight>
+    <m:Button 
+      id="clearAllButton"
+      icon="sap-icon://clear-all"
+      tooltip="Clear Shoppinglist"
+      enabled="{= ${shoppingList>/items}.length &gt; 0 &amp;&amp; ${shoppingList>/items/0} !== undefined}"
+      press="onClearButtonPressed"
+    />
+  </m:contentRight>
+  ...
 ```
 
 While this could have been implemented by explicit coding, data binding allows a lot of this to be defined completely declaratively in the view. 
