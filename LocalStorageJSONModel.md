@@ -185,8 +185,13 @@ The `datasource` refers to some configuration data stored in [`data/shoppingList
   }
 }
 ```
-## Instantiating the `LocalStorageJSONModel` directly
+This data is passed as first argument to the `LocalStorageJSONModel` constructor. Its properties are:
+* `int autoSaveTimeout`: (optional) an integer specifying the number of milliseconds to wait after the last change to the model before automatically saving the model's data to the persistent storage. If this is `0` or less, data is not automatically persisted.
+* `string storagePrefix`: (optional) a string that is used to prefix the key under which the models data will be stored in storage. The 
+[`sap.ui.util.Storage` constructor](https://openui5.hana.ondemand.com/api/module:sap/ui/util/Storage#constructor) takes a storagePrefix, and the `LocalStorageJSONModel` takes its own class name for that. But if you have several of these models in one application, you can keep them apart by specifying a specific `storagePrefix` here.
+* `object template`: (optional) an object that will be used as template data for the model. 
 
+## Instantiating the `LocalStorageJSONModel` directly
 You can simply import the `LocalStorageJSONModel` in your ui5 classes, (for example, in a controller), and call its constructor to create an instance:
 
 ```javascript
@@ -214,13 +219,6 @@ function(
   return controller;
 });
 ```
-The first argument to the `LocalStorageJSONModel` constructor should be a configuration object with the following properties:
-* `int autoSaveTimeout`: (optional) an integer specifying the number of milliseconds to wait after the last change to the model before automatically saving the model's data to the persistent storage. If this is `0` or less, data is not automatically persisted.
-* `string storagePrefix`: (optional) a string that is used to prefix the key under which the models data will be stored in storage. The 
-[`sap.ui.util.Storage` constructor](https://openui5.hana.ondemand.com/api/module:sap/ui/util/Storage#constructor) takes a storagePrefix, and the `LocalStorageJSONModel` takes its own class name for that. But if you have several of these models in one application, you can keep them apart by specifying a specific `storagePrefix` here.
-* `object template`: (optional) an object that will be used as template data for the model. 
-
-We will discuss the effect of these options in more detail in the remainder of this tip.
 
 ## Instantiating the `LocalStorageJSONModel` from the `manifest.json`
 
