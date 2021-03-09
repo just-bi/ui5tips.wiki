@@ -102,6 +102,8 @@ The final 2 arguments to `bufferEvents` are optional, and may be used by the app
 * `progressUpdateInterval`: this should be in integer, indicating the number of milliseconds between the calls to the `progressHandler`. In our example it is 50, which means we will get `1000 / 50 = 20` updates during the waiting period, which ensures a smooth and regular update of the `ProgressIndicator` control.
 
 # The ProgressIndicator
+The sample application provides a [`sap.m.ProgressIndicator`](https://sapui5.hana.ondemand.com/#/api/sap.m.ProgressIndicator) to indicate when the entered search term will be used to filter the data.
+
 A progress indicator may not be necessary in case the `timeInterval` is so short that it will appear to the user as if the event is handled immediately. But when the `timeInterval` exceeds `200` or `250` milliseconds, most users will start to experience a noticeable lag. 
 
 Now, there is this strange psychological phenomenon happening here - as the user is still typing their search term, they will be happy that the backend query is not already fired. It would make them feel rushed if the grid was constantly being updated while they were typing. But once the user is done typing their search term, they want to have the result as quickly as possible. Obviously, the software cannot read the user's mind (yet!), so once the user stops typing, the application needs to let the user know they acknowledged their action, and that it is 'working on it'. 
@@ -110,6 +112,7 @@ Hence the need for a progress indicator: by having a visual indicator that "some
 
 If the wait is sufficiently short, a simple busyIndicator might do the trick, but since the `progressHandler` gets passed an exacte estimate of how much longer the user will need to wait, our progress indicator can communicate this to the user. This will make the application's behavior more predictable and hopefully more satisfying to use.
 
+Of course, it is not absolutely necessary to use the [`sap.m.ProgressIndicator`](https://sapui5.hana.ondemand.com/#/api/sap.m.ProgressIndicator) to give this kind of feedback to the user. It's just that for this sample, this was the easiest, most straighforward illustration of this principle. You can use the `progressHandler` callback to do anything you like to fit your need.
 # Detaching
 The `bufferEvents` method will create and attach a handler to the eventProvider. `bufferEvents` will also return that generated handler so you can detach it explicitly from the `eventProvider` if you need to. As a convenience, the returned handler provides its own `detach()` method for this purpose:
 
