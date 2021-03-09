@@ -43,7 +43,7 @@ Models are a way to achieve managed data access. A model manages a particular co
 ```json
   ...,
   "models": {
-    ...,
+    ...
     "products": {
       "type": "sap.ui.model.json.JSONModel",
       "dataSource": "products"
