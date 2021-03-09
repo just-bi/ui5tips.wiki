@@ -9,7 +9,7 @@ This is what the application looks like:
 
 ![Screenshot of the Shopping List sample application to illustrate the local storage model.](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/images/screenshot.png?raw=true)
 
-Features include:
+## Sample Application Features
 * A Products list (left), and a Shopping list (right). Users can browse the Products list and see name and price. The Products list has a row action button with a shopping cart icon. If the product is already on the shopping list, the shopping cart appears full. Hitting the row action button will add the product to the Shopping List.
 * In the Shopping List, users see the product name, item price, quantity, and item total. The items in the shopping list also have a row action to remove the item from the shopping list.
 * The Shopping List also has a toolbar with some buttons that control the Shopping List Data:
@@ -18,6 +18,7 @@ Features include:
   * The Submit button represents the action of actually placing an order for the shopping list. It will also clear the shopping list and save.
   * The Clear button will empty the current contents of the shopping list, but without saving the state to the local storage.
 
+## Sample Application Demo
 To test the application, try the following sequence of actions:
 1. Open the application. Initially, the Shopping list should be empty.
 2. In the Products list, add a Product to the shopping list by hitting the shopping cart button. The item should be added to the Shopping list.
@@ -35,15 +36,108 @@ In the remainder of this tip we will discuss how these features were build by co
 
 The [`sap.ui.util.Storage` utility](https://openui5.hana.ondemand.com/api/module:sap/ui/util/Storage) offers a ui5 api to access the Browser's standard HTML5 [Web Storage API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API). It's a pretty basic, no-nonsense wrapper for managing modest amounts of data based on key/value access.
 
-Of course, you can use the `sap.ui.util.Storage` utility directly and code your own logic to control exactly when you want to retrieve and store some data.
+Of course, you can use the `sap.ui.util.Storage` utility directly and code your own logic to control exactly when you want to retrieve and store some data. While there is nothing against that approach, we envisioned something that also works when using [models and data binding](https://openui5.hana.ondemand.com/topic/e5310932a71f42daa41f3a6143efca9c). This may need a little bit of explanation.
 
-# UI5 models and Data Binding
-While there is nothing against using `sap.ui.util.Storage` directly, we envisioned something that also works when using [models and data binding](https://openui5.hana.ondemand.com/topic/e5310932a71f42daa41f3a6143efca9c). This may need a little bit of explanation
+# UI5 models
+Models are a way to achieve managed data access. A model manages a particular collection of data, and can be shared across multiple elements of the application, or even be accessible to all elements of the application. For example, both the Product List and the Shopping List are each managed by their own model, which are declared in the application's [`manifest.json`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/manifest.json):
+```json
+    ...,
+    "models": {
+      ...,
+      "products": {
+        "type": "sap.ui.model.json.JSONModel",
+        "dataSource": "products"
+      },
+      "shoppingList": {
+        "type": "ui5tips.utils.LocalStorageJSONModel",
+        "dataSource": "shoppingListTemplate"
+      }
+    },
+    ...
+```
 
-## UI5 Data Binding
-There is no shame (I think) in not immediately embracing ui5's data binding. There are a number of areas that can be somewhat complex and unintuitive at first. But by using it more and more often, you start experiencing the benefits, and - just as important -, learn about the limitations. 
+The model can be observed by listening to its events, and this allows different parts of the application to react whenever something interesting happens to the state of the model - i.e. when its data is manipulated. For example, in [`MainPage.controller.js`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/components/mainpage/MainPage.controller.js), an even handler is attached to listen to the Shopping list's `dirtyStateChange` and `propertyChange` events, which in turn control certain aspects of the screen logic, such as enabling and disabling the Save and Undo buttons:
+```javascript
+    ...,
+    initShoppingListModelHandlers: function(){
+      var shoppingListModel = this.getShoppingListModel();
+      shoppingListModel.attachDirtyStateChange(function(event){
+        this.dirtyStateChanged(event.getParameters());
+      }, this);
+      shoppingListModel.attachPropertyChange(function(event){
+        var path = event.getParameter('path');
+        var context = event.getParameter('context');
+        var itemsPath = '/items';
 
-Now, this post is not an in-depth article on ui5 databinding. It's just that, at some point, you learn to use it in such a way that it becomes one of the most important factors in how you design ui5 applications, as well as the way different parts of the application communicate with each other.
+        if (path === itemsPath || context && context.getPath() === itemsPath) {
+          this.itemsChanged(shoppingListModel.getProperty(itemsPath));
+        }          
+      }, this);
+    },
+    ...
+```
+
+# Data Binding
+In Ui5, databinding is a mechanism that lets you declaratively construct objects and change their properties based on the state of a model. The declarative aspect means that no explicit coding is involved. For example, rather than setting up an event handler that contains explicit code to respond to changes to the state of the model, you can use a special syntax in designtime property assignments that ensures the runtime property value will be assigned directly from some part of the data in the model.
+
+Some examples include:
+* The actual data in both the Product List and Shopping List. Both these are implemented using a [`sap.ui.table.Table` control](https://openui5.hana.ondemand.com/api/sap.ui.table.Table), which only support adding rows through data binding. For example, take a look at [`ShoppingList.fragment.xml`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/components/mainpage/ShoppingList.fragment.xml) to see how it gets its rows from the Shopping List model: 
+```xml
+  <table:Table
+    id="shoppingList"      
+    title="Shopping List"
+    editable="true"
+    selectionMode="None"
+    enableBusyIndicator="true"
+    visibleRowCountMode="Auto"
+    rowActionCount="1"
+    rows="{
+      path: 'shoppingList>/items'
+    }"
+  >
+  ...
+```
+(This example basically says: create a row in the shopping list for each item in the shopping list model)
+* The Product List's row action shows a full or empty shopping cart, depending upon whether the product is already in the shopping list. This is achieved in [`Products.fragment.xml`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/components/mainpage/Products.fragment.xml) with databinding, which passes the current product and the items from the shopping list to the controller's `getShoppingCartRowActionIconSource` formatter function: 
+```xml
+        <table:RowActionItem
+          binding="{shoppingList>/items}"
+          icon="{
+            parts: [
+              {path: 'products>'},
+              {path: 'shoppingList>'}
+            ],
+            formatter: '.getShoppingCartRowActionIconSource'
+          }"
+          text="Add to Cart"
+          press="onCartButtonPressed"
+        />            
+```
+* In [`ShoppingList.fragment.xml`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/components/mainpage/ShoppingList.fragment.xml), the state of the Submit and Clear buttons is enabled depending upon whether the shopping list has any items:
+```xml
+        <m:contentMiddle>
+          <m:Button 
+            id="approvalButton"
+            icon="sap-icon://cart-approval"
+            tooltip="Send Order"
+            enabled="{= ${shoppingList>/items}.length &gt; 0 &amp;&amp; ${shoppingList>/items/0} !== undefined }"
+            press="onApproveButtonPressed"
+          />
+        </m:contentMiddle>
+        <m:contentRight>
+          <m:Button 
+            id="clearAllButton"
+            icon="sap-icon://clear-all"
+            tooltip="Clear Shoppinglist"
+            enabled="{= ${shoppingList>/items}.length &gt; 0 &amp;&amp; ${shoppingList>/items/0} !== undefined}"
+            press="onClearButtonPressed"
+          />
+        </m:contentRight>
+```
+
+While this could have been implemented by explicit coding, data binding allows a lot of this to be defined completely declaratively in the view. 
+
+Now - there is no shame (I think) in not immediately embracing ui5's data binding. There are a number of areas that can be somewhat complex and unintuitive at first. But by using it more and more often, you start experiencing the benefits, and - just as important -, learn about the limitations. Now, this post is not an in-depth article on ui5 databinding. It's just that, at some point, you learn to use it in such a way that it becomes one of the most important factors in how you design ui5 applications, as well as the way different parts of the application communicate with each other. 
 
 So, we consider using ui5 models and data binding as a given. And if you find you have a need for the kind of client-side persistence capabilities offered by the Web Storage API, then you are probably not interested in that as an isolated way of storing some bits of data. Instead, you're going to want to have a normal, regular ui5 model that incorporates these persistence features.
 
