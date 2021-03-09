@@ -114,7 +114,8 @@ Some examples include:
     text="Add to Cart"
     press="onCartButtonPressed"
   />
-  ...  
+  ...
+(This example says: call the `getShoppingCartRowActionIconSource` method to obtain an icon, depending on the current product from the product model and all the items in the shopping list model.)
 ```
 * In [`ShoppingList.fragment.xml`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/components/mainpage/ShoppingList.fragment.xml), the state of the Submit and Clear buttons is enabled depending upon whether the shopping list has any items:
 ```xml
@@ -139,8 +140,9 @@ Some examples include:
   </m:contentRight>
   ...
 ```
+(This example says, enable the button if there is at least one item in the shopping list)
 
-While this could have been implemented by explicit coding, data binding allows a lot of this to be defined completely declaratively in the view. 
+While all these features could also have been implemented by explicit coding, data binding allows a lot of this to be defined completely declaratively in the view, with much less code, and denoted in a way that transparently and unambiguously ties the data to the relevant item in the UI.
 
 Now - there is no shame (I think) in not immediately embracing ui5's data binding. There are a number of areas that can be somewhat complex and unintuitive at first. But by using it more and more often, you start experiencing the benefits, and - just as important -, learn about the limitations. Now, this post is not an in-depth article on ui5 databinding. It's just that, at some point, you learn to use it in such a way that it becomes one of the most important factors in how you design ui5 applications, as well as the way different parts of the application communicate with each other. 
 
