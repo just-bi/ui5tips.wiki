@@ -159,6 +159,32 @@ In theory, it would also be possible to extend the abstract [`sap.ui.model.Clien
 
 The result is the [`LocalStorageJSONModel`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/utils/LocalStorageJSONModel.js).
 
+## Instantiating the `LocalStorageJSONModel` from the `manifest.json`
+The sample application creates the `LocalStorageJSONModel` implicitly by declaring it in the [`manifest.json`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/manifest.json):
+```json
+      "shoppingList": {
+        "type": "ui5tips.utils.LocalStorageJSONModel",
+        "dataSource": "shoppingListTemplate"
+      }
+```
+It gets initialized with a `datasource` called `shoppingListTemplate` which is also declared in the `manifest.json`:
+```json
+      "shoppingListTemplate": {
+        "uri": "data/shoppingListTemplate.json",
+        "type": "JSON"
+      }
+```
+The `datasource` refers to some configuration data stored in [`data/shoppingListTemplate.json`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/data/shoppingListTemplate.json) and its contents are:
+```json
+{
+  "autoSaveTimeout": -1,
+  "storagePrefix": "shoppingList",
+  "template": {
+    "items": [
+    ]
+  }
+}
+```
 ## Instantiating the `LocalStorageJSONModel` directly
 
 You can simply import the `LocalStorageJSONModel` in your ui5 classes, (for example, in a controller), and call its constructor to create an instance:
