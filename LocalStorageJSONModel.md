@@ -25,8 +25,12 @@ To test the application, try the following sequence of actions:
 4. Now, repeat step 2 and add some products to the shopping list. Hit the Save button.
 5. Refresh the Browser again. Now, when the application reloads, the products you added in step 4. should re-appear automatically in the list.
 
-This demonstrates that the application is capable of 
+This demonstrates that the application is capable of persisting the saved shopping list data. Instead of refreshing the window, you can also try to completely close the browser, or even reboot your machine. But when you revisit the application - with the same browser - then you'll notice that the data will still appear.
 
+In addition to the persistence the application also provides a simple, one level undo action. Whenever you make a modification to the list, either by adding a new item, removing an item, or modifying the quantity of an item, both the Save and the Undo button will become enabled. We already demonstrated the Save button action. Hitting the Undo action button will restore the contents of the shopping list with whatever was available in the Storage, restoring the contents of the list to the previously saved state.
+
+In the remainder of this tip we will discuss how these features were build by combinding two classes in the ui5 framework - the `sap.ui.util.Storage` utility and the `sap.ui.model.json.JSONModel`.
+ 
 # `sap.ui.util.Storage` utility
 
 The [`sap.ui.util.Storage` utility](https://openui5.hana.ondemand.com/api/module:sap/ui/util/Storage) offers a ui5 api to access the Browser's standard HTML5 [Web Storage API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Storage_API). It's a pretty basic, no-nonsense wrapper for managing modest amounts of data based on key/value access.
