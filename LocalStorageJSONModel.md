@@ -39,7 +39,9 @@ The [`sap.ui.util.Storage` utility](https://openui5.hana.ondemand.com/api/module
 Of course, you can use the `sap.ui.util.Storage` utility directly and code your own logic to control exactly when you want to retrieve and store some data. While there is nothing against that approach, we envisioned something that also works when using [models and data binding](https://openui5.hana.ondemand.com/topic/e5310932a71f42daa41f3a6143efca9c). This may need a little bit of explanation.
 
 # UI5 models
-Models are a way to achieve managed data access. A model manages a particular collection of data, and can be shared across multiple elements of the application, or even be accessible to all elements of the application. For example, both the Product List and the Shopping List are each managed by their own model, which are declared in the application's [`manifest.json`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/manifest.json):
+Models are a way to achieve managed data access. A model manages a particular collection of data, and can be shared across multiple elements of the application, or even be accessible to all elements of the application. 
+
+For example, both the Product List and the Shopping List are each managed by their own model, which are declared in the application's [`manifest.json`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/manifest.json):
 ```json
   ...,
   "models": {
