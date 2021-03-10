@@ -151,12 +151,13 @@ Some examples include:
 
 While all these features could also have been implemented by explicit coding, data binding allows a lot of this to be defined completely declaratively in the view, with much less code, and denoted in a way that transparently and unambiguously ties the data to the relevant item in the UI.
 
-Now - there is no shame (I think) in not immediately embracing ui5's data binding. There are a number of areas that can be somewhat complex and unintuitive at first. But by using it more and more often, you start experiencing the benefits, and - just as important -, learn about the limitations. Now, this post is not an in-depth article on ui5 databinding. It's just that, at some point, you learn to use it in such a way that it becomes one of the most important factors in how you design ui5 applications, as well as the way different parts of the application communicate with each other. 
+Now - there is no shame (I think) in not immediately embracing ui5's data binding. There are a number of areas that can be somewhat complex and unintuitive at first. But by using it more and more often, you start experiencing the benefits, and - just as important -, learn about the limitations.
+
+Now, this post is not meant to be an in-depth article on ui5 databinding. It's just that, at some point, you learn to use it in such a way that it becomes one of the most important factors in how you design ui5 applications, as well as the way different parts of the application communicate with each other. 
 
 So, we consider using ui5 models and data binding as a given. And if you find you have a need for the kind of client-side persistence capabilities offered by the Web Storage API, then you are probably not interested in that as an isolated way of storing some bits of data. Instead, you're going to want to have a normal, regular ui5 model that incorporates these persistence features.
 
 # A `sap.ui.model.json.JSONModel` backed by `sap.ui.util.Storage`
-
 We decided to take the `sap.ui.model.json.JSONModel` as a base, and extend it to add a few methods that allow the model's data to be stored and retrieved from `sap.ui.util.Storage`. 
 
 The reason for this approach is to allow our model exactly the same as the standard ui5 `sap.ui.model.json.JSONModel`. This means that in particular, all behavior with regards to databinding will be exactly as with the `sap.ui.model.json.JSONModel`. 
