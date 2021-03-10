@@ -289,4 +289,4 @@ Autosave works by monitoring the state of the model, and then saving to the stor
 
 To use the autosave feature, simply pass a positive value for the `autoSaveTimeout` property when you instantiate the model.
 
-You can also get or set the value of the `autoSaveTimeout` property after model construction by calling the `getAutoSaveTimeout()` and `setAutoSaveTimeout()` methods respectively.
+You can also get or set the value of the `autoSaveTimeout` property after model construction by calling the `getAutoSaveTimeout()` and `setAutoSaveTimeout()` methods respectively. To disable autosave, simply set the property to a zero or negative value.
