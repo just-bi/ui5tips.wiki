@@ -100,3 +100,74 @@ For the sample app, the `autoSaveTimeout` is relevant - for this example, the va
 
 The template represents the default initial state of the UI. Please refer to the [the `LocalStorageJSONModel` wiki page](https://github.com/just-bi/ui5tips/wiki/LocalStorageJSONModel#template-and-model-initialization) for a detailed discussion of the template and model initialization.
 
+# Managing Binding
+The [`LocalStorageJSONModel` wiki page](https://github.com/just-bi/ui5tips/wiki/LocalStorageJSONModel#data-binding) has some general remarks and  clarifications about UI5 data binding. But it may not be entirely clear how to practically organize it to manage UI state. After all, even a simple example like the sample application we discuss here already has 5 distinct UI properties that the user can change.
+
+One could, in principle, make one big property bag to to manage each and every UI property, and this may be the right choice if the application remains really simple. But as an application gets more features, more views and more functionality one may prefer to design a data structure that mimics the structure of the application, and that's the approach we have taken in this example.
+
+If you look at [`data/uistateTemplate.json`](https://github.com/just-bi/ui5tips/blob/main/uistate/data/uistateTemplate.json), you'll notice that the `template` contains a `applicationConfig` key which itself has two keys: one to maintain all settings for the `sidebar` and one for all settings for the `detailpage`:
+```json
+  "template": {
+    "appSettings": {
+      "sidebar": {
+        ...
+      },
+      "detailpage": {
+        ...
+      }
+    }
+  }
+```
+To these keys, an object is assigned which may have a further hierarchical structure, depending on the UI control tree.
+
+## UI Tree and Template Structure
+Superficially it may be tempting to faithfully mimic the actual container/component structure of the UI completely in the model structure. However at this point it is my opinion that this is not necessary and not productive. The reason to warn against a too tight mapping of the UI tree to the model structure is that the UI tree is only to some extent a reflection of the functional organization of an application's parts. 
+
+A simple example from the sample application may illustrate this. For example, let's take look at the structure of the template that manages the settings for the `detail` page:
+```json
+  "detailpage": {
+    "panel": {
+      "expanded": true
+    },
+    "tabContainer": {
+      "selectedTab": "details" 
+    }
+  }
+```
+Let's compare this to [the ui tree of the detail page](https://github.com/just-bi/ui5tips/blob/main/uistate/components/detailpage/DetailPage.view.xml)
+```xml
+  <layout:FixFlex binding="{uistate>detailpage}">
+    <layout:fixContent>
+      <m:Panel
+        expandable="true"
+        expandAnimation="false"
+        binding="{uistate>panel}"
+        expanded="{uistate>expanded}"        
+        headerText="{companies>CompanyName}"
+      >
+        <m:content>
+          <m:Text text="Phone: {companies>Phone}"/>
+        </m:content>
+      </m:Panel>
+    </layout:fixContent>
+    <layout:flexContent>
+      <m:IconTabBar
+        stretchContentHeight="true"
+        applyContentPadding="false"
+        expandable="false"
+        binding="{uistate>tabContainer}"
+        selectedKey="{uistate>selectedTab}"
+      >
+        <m:items>                                                                     
+          <core:Fragment fragmentName="ui5tips.components.detailpage.DetailsIconTabFilter" type="XML" />
+          <core:Fragment fragmentName="ui5tips.components.detailpage.DepartmentsIconTabFilter" type="XML" />
+        </m:items>
+      </m:IconTabBar>
+    </layout:flexContent>
+  </layout:FixFlex>
+```
+While we refer to it as detail page, the actual UI component that is used to implement it is a [`sap.ui.layout.FixFlex`](https://openui5.hana.ondemand.com/api/sap.ui.layout.FixFlex). But it might just as well have been another type of container, like, say, a [`sap.m.Page`](https://openui5.hana.ondemand.com/api/sap.m.Page). Another example might be the tabs. In this sample application we chose the [`sap.m.IconTabBar`](https://openui5.hana.ondemand.com/api/sap.m.IconTabBar) and in the future we might change that to the [`sap.m.TabContainer`](https://openui5.hana.ondemand.com/api/sap.m.TabContainer). While these are functionally similar components, certain details, like property names and aggregation names might be different. 
+
+During normal application development, changing and rewriting the UI, swapping out particular containers for other types of containers is quite common, often retaining all or at least most of the functional aspects of the existing app. If our template would mimic the UI structure too closely, we would have to modify our template also, and often without any real benefit. So the recommendation here is to make sure the template is organized according to functionality, not to the exact details of the UI tree.
+
+## Managing Hierarchy and Binding Paths
