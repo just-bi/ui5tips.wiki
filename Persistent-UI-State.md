@@ -45,4 +45,58 @@ After all these actions, the application should now look something more like thi
 
 If you now refresh the browser window (or even close the browser alltogether) and then revisit the application, you will notice that the selection is lost. However, the column widths, the position of the splitter grip, the collapsed state of the panel and the selected tab have all been preserved.
 
-You can restore the UI to the original state by pressing the 
+(You can restore the UI to the original state by pressing the Undo button in the top of the main page.)
+
+# Using the [`LocalStorageJSONModel`] to manage UI State
+The UI State behavior is the result of binding all the relevant properties of the UI to a [`LocalStorageJSONModel`](https://github.com/just-bi/ui5tips/wiki/LocalStorageJSONModel). 
+
+The model is declared in sample application's the ['manifest.json'](https://github.com/just-bi/ui5tips/blob/main/uistate/manifest.json), so it's instantiated automatically as the application starts, and becomes available throughout the application as `uistate`.
+```json
+  "uistate": {
+    "type": "ui5tips.utils.LocalStorageJSONModel",
+    "dataSource": "uistateTemplate"
+  }
+```
+The model is initialized with the `uistateTemplate` data source:
+```json
+  "uistateTemplate": {
+    "uri": "data/uistateTemplate.json",
+    "type": "JSON"
+  }
+```
+The datasource grabs its date from [`data/uistateTemplate.json`](https://github.com/just-bi/ui5tips/blob/main/uistate/data/uistateTemplate.json):
+```json
+{
+  "autoSaveTimeout": 1000,
+  "storagePrefix": "uistate",
+  "template": {
+    "appSettings": {
+      "sidebar": {
+        "splitterSize": "431px",
+        "columns": {
+          "name": {
+            "width": "190px"
+          },
+          "country": {
+            "width": "190px"
+          }
+        }
+      },
+      "detailpage": {
+        "panel": {
+          "expanded": true
+        },
+        "tabContainer": {
+          "selectedTab": "details" 
+        }
+      }
+    }
+  }
+}
+```
+The options for the `LocalStorageJSONModel` are described in [the `LocalStorageJSONModel` wiki page](https://github.com/just-bi/ui5tips/wiki/LocalStorageJSONModel#instantiating-the-localstoragejsonmodel-from-the-manifestjson).
+
+For the sample app, the `autoSaveTimeout` is relevant - for this example, the value is assigned `1000` and this means that if the state of the model is changed, there will be a `1000` ms (1 second) waiting period after which the data from the model is persisted in the Browser's local storage.
+
+The template represents the default initial state of the UI. Please refer to the [the `LocalStorageJSONModel` wiki page](https://github.com/just-bi/ui5tips/wiki/LocalStorageJSONModel#template-and-model-initialization) for a detailed discussion of the template and model initialization.
+
