@@ -103,6 +103,7 @@ The template represents the default initial state of the UI. Please refer to the
 # Managing Binding
 The [`LocalStorageJSONModel` wiki page](https://github.com/just-bi/ui5tips/wiki/LocalStorageJSONModel#data-binding) has some general remarks and  clarifications about UI5 data binding. But it may not be entirely clear how to practically organize it to manage UI state. After all, even a simple example like the sample application we discuss here already has 5 distinct UI properties that the user can change.
 
+## Template Structure
 One could, in principle, make one big property bag to to manage each and every UI property, and this may be the right choice if the application remains really simple. But as an application gets more features, more views and more functionality one may prefer to design a data structure that mimics the structure of the application, and that's the approach we have taken in this example.
 
 If you look at [`data/uistateTemplate.json`](https://github.com/just-bi/ui5tips/blob/main/uistate/data/uistateTemplate.json), you'll notice that the `template` contains a `applicationConfig` key which itself has two keys: one to maintain all settings for the `sidebar` and one for all settings for the `detailpage`:
@@ -120,8 +121,8 @@ If you look at [`data/uistateTemplate.json`](https://github.com/just-bi/ui5tips/
 ```
 To these keys, an object is assigned which may have a further hierarchical structure, depending on the UI control tree.
 
-## UI Tree and Template Structure
-Superficially it may be tempting to faithfully mimic the actual container/component structure of the UI completely in the model structure. However at this point it is my opinion that this is not necessary and not productive. The reason to warn against a too tight mapping of the UI tree to the model structure is that the UI tree is only to some extent a reflection of the functional organization of an application's parts. 
+## Template Structure and UI Tree Structure
+Once we decide to structure the template hierarchically, it may be tempting to attempt to faithfully mimic the actual container/component structure of the UI in the model structure. However at this point it is my opinion that this is not necessary and not productive. The reason to warn against a too tight mapping of the UI tree to the model structure is that the UI tree is only to some extent a reflection of the functional organization of an application's parts. 
 
 A simple example from the sample application may illustrate this. For example, let's take look at the structure of the template that manages the settings for the `detail` page:
 ```json
@@ -134,7 +135,7 @@ A simple example from the sample application may illustrate this. For example, l
     }
   }
 ```
-Let's compare this to [the ui tree of the detail page](https://github.com/just-bi/ui5tips/blob/main/uistate/components/detailpage/DetailPage.view.xml)
+Let's compare this to the ui tree of the detail page, which is defined in [`DetailPage.view.xml`](https://github.com/just-bi/ui5tips/blob/main/uistate/components/detailpage/DetailPage.view.xml)
 ```xml
   <layout:FixFlex binding="{uistate>detailpage}">
     <layout:fixContent>
@@ -170,4 +171,54 @@ While we refer to it as detail page, the actual UI component that is used to imp
 
 During normal application development, changing and rewriting the UI, swapping out particular containers for other types of containers is quite common, often retaining all or at least most of the functional aspects of the existing app. If our template would mimic the UI structure too closely, we would have to modify our template also, and often without any real benefit. So the recommendation here is to make sure the template is organized according to functionality, not to the exact details of the UI tree.
 
-## Managing Hierarchy and Binding Paths
+## Managing Binding Paths with Element Binding
+Once you settle for a hierarchical template structure, the problem arises of how to deal with the paths. For example, consider the selected tab in the the detail page: 
+```json
+  "template": {
+    "appSettings": {
+      "detailpage": {
+        "tabContainer": {
+          "selectedTab": "details" 
+        }
+      }
+    }
+  }
+```
+If we would have to write a path for this in a databinding, we would get `uistate>/appSettings/detailpage/tabContainer/selectedTab`. Obviously, in a realistic application we would have many properties and the UI code would soon become littered with these very long paths.
+
+[Element binding](https://sapui5.hana.ondemand.com/1.36.6/docs/guide/91f05e8b6f4d1014b6dd926db0e91070.html) is a UI5 feature that lets you bind a particular path from the model to a UI container or control, thus establishing a scope. Witin that scope, you can use relative paths, which UI5 will resolve against the path bound at the higher level. 
+
+To understand this feature fully it's best to first look at the component that sits at the top of the UI tree - [`App.view.xml`](https://github.com/just-bi/ui5tips/blob/main/uistate/components/app/App.view.xml):
+```xml
+  <m:App 
+    id="app"
+    binding="{uistate>/appSettings}"
+  >
+    <m:pages>
+      <mvc:XMLView viewName="ui5tips.components.mainpage.MainPage"/>
+    </m:pages>
+  </m:App>
+```
+Note how the [`binding` property](https://openui5.hana.ondemand.com/api/sap.ui.core.Element#methods/getElementBinding) on the [`sap.m.App`](https://openui5.hana.ondemand.com/api/sap.m.App) is bound to `uistate>/appSettings`. What this means is that relative bindings for the `uistate` model that occur on that component itself, but also to any components that are nested within it, will be resolved against `uistate>/appSettings`.
+
+[MainPage.view.xml](https://github.com/just-bi/ui5tips/blob/main/uistate/components/mainpage/MainPage.view.xml) is nested inside the [sap.m.App]. If we look at that:
+```xml
+  <m:Page title="UIState App">
+    ...
+    <layout:Splitter>
+      <mvc:XMLView id="sideBar" viewName="ui5tips.components.sidebar.SideBar">
+        <mvc:layoutData>
+          <layout:SplitterLayoutData size="{uistate>sidebar/splitterSize}"/>
+        </mvc:layoutData> 
+      </mvc:XMLView>
+      <mvc:XMLView id="detailPage" viewName="ui5tips.components.detailpage.DetailPage"/>
+    </layout:Splitter>
+  </m:Page>
+```
+You might notice one bound property to the `uistate` model here - it is the `size` property of the `sap.ui.layout.SplitterLayoutData` object, which is bound to `uistate>sidebar/splitterSize`. As you can see, that binding refers also to the `uistate` model, but as it does not start with a `/`, it is a relative path. So, UI5 will try to resolve it by going up the UI tree, and it will then find the scope from the `uistate` model that is established by the element binding in `App.view.xml`. 
+
+In `App.view.xml`, the binding was to `uistate>/appSettings`. If we resolve `uistate>sidebar/splitterSize` against that, the effective path will become `uistate>/appSettings/sidebar/splitterSize`.
+
+If you look back at the earlier example of [`DetailPage.view.xml`](https://github.com/just-bi/ui5tips/blob/main/uistate/components/detailpage/DetailPage.view.xml), we notice that its top `sap.layout.FixFlex` component was bound to `uistate>detailpage`, effectively letting all relative bindings to the `uistate` model inside it to be resolved to `uistate>/appSettings/detailpage`.
+
+Of course, element does not only let you use shorter paths, using them consitently will also make it much easier to maintain the structure of the template. Whenever there is a radical change of structure, you should be able to rewire the element bindings without having to change each and every property individually.
