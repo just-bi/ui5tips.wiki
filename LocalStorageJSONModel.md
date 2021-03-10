@@ -83,7 +83,9 @@ The model can be observed by listening to its events, and this allows different 
 ```
 
 # Data Binding
-In Ui5, databinding is a mechanism that lets you declaratively construct objects and change their properties based on the state of a model. The declarative aspect means that no explicit coding is involved. For example, rather than setting up an event handler that contains explicit code to respond to changes to the state of the model, you can use a special syntax in designtime property assignments that ensures the runtime property value will be assigned directly from some part of the data in the model.
+In Ui5, databinding is a mechanism that lets you declaratively construct objects and/or change their properties based on the state of a model. The declarative aspect means that no explicit coding is involved. 
+
+For example, rather than setting up an event handler that contains explicit code to respond to changes to the state of the model, you can use a special syntax in designtime property assignments (i.e. in the view) that ensures the runtime property value will be assigned directly from some part of the data in the model.
 
 Some examples include:
 * The actual data in both the Product List and Shopping List. Both these are implemented using a [`sap.ui.table.Table` control](https://openui5.hana.ondemand.com/api/sap.ui.table.Table), which only support adding rows through data binding. For example, take a look at [`ShoppingList.fragment.xml`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/components/mainpage/ShoppingList.fragment.xml) to see how it gets its rows from the Shopping List model: 
