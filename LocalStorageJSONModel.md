@@ -244,16 +244,18 @@ The most important methods provided by `LocalStorageJSONModel` are:
     }
 ```
 * `deleteFromStorage()`: permanently removes the data from the local storage. Use this if you're sure the application will not need any of the currently stored data anymore.
-* `isDirty()`: returns a boolean that indicates whether the current model state is different from what is stored. If it returns true, it means the current state of the model is different from the stored state. Note that you can also use the `dirtyStateChanged` event to get notified of a change in the dirty state.
+* `isDirty()`: returns a boolean that indicates whether the current model state is different from what is stored. If it returns true, it means the current state of the model is different from the stored state. 
+
+Note that you can also use the `dirtyStateChanged` event to get notified of a change in the dirty state. Read on if you want more information on how to use that event.
 
 ## Template and Model initialization
-As part of model initialization, whatever data the browser had associated with the `storagePrefix` is retrieved. 
+As part of model initialization, whatever data the browser had associated with the `storagePrefix` is retrieved, and used to populate the model initially.
 
-If a `template` is specified, then the data retrieved from the storage is patched with the template and the resulting data structure is immediately saved to the storage. This provide a basic method to evolve the structure of the model and pre-populate it with any defaults. 
+If a `template` is specified, then the data retrieved from the storage is patched with the template, and the resulting data structure is immediately saved to the storage. This provide a basic method to evolve model structure (the "schema") and pre-populate it with any defaults. 
 
-The patching of the data occurs non-destructively: only those paths in the template that do not exist already in the stored data structure will be added. 
+Patching of the data occurs non-destructively: only those paths in the template that do not exist already, and are not `null` or `undefined` in the stored data structure will be added. 
 
-If you need it, you can always apply more advanced patching schemes after instantiation, but in many cases, this built-in behavior will suffice to update and upgrade the model structure as your application grows and gets more features.
+Of course, If you need it, you can always apply more advanced patching schemes after instantiation, but in many cases, this built-in behavior will suffice to update and upgrade the model structure as your application grows and gets more features.
 
 You can use the following methods to work with the template:
 * `getTemplateData()`: retrieve the template passed to the constructor. 
@@ -279,3 +281,6 @@ and
 ```
 The following events can be used to keep track of the model state:
 * `attachDirtyStateChange(data, handler, listener)`: attach a `handler` function to get notifications of a change in the dirty state. If a some change is made that causes a difference between the stored data and the model data, this event is fired and the `handler` is called in the scope of the `listener`, and gets passed the application specific payload `data`.
+
+## Autosave
+The sample application controls when the model data will be persisted to local storage by calling `saveToStorage()` explicitly. But there are also use cases where you simply want the storage to always reflect the state the model
