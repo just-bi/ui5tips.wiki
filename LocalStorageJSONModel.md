@@ -88,7 +88,7 @@ In Ui5, databinding is a mechanism that lets you declaratively construct objects
 Some examples include:
 * The actual data in both the Product List and Shopping List. Both these are implemented using a [`sap.ui.table.Table` control](https://openui5.hana.ondemand.com/api/sap.ui.table.Table), which only support adding rows through data binding. For example, take a look at [`ShoppingList.fragment.xml`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/components/mainpage/ShoppingList.fragment.xml) to see how it gets its rows from the Shopping List model: 
 ```xml
-  ..
+  ...
   <table:Table
     id="shoppingList"      
     title="Shopping List"
@@ -145,7 +145,7 @@ Some examples include:
   </m:contentRight>
   ...
 ```
-(This example says, enable the button if there is at least one item in the shopping list)
+(This example uses a slightly different binding syntax called [expression binding](https://sapui5.hana.ondemand.com/#/topic/daf6852a04b44d118963968a1239d2c0.html) to enable the button if there is at least one item in the shopping list)
 
 While all these features could also have been implemented by explicit coding, data binding allows a lot of this to be defined completely declaratively in the view, with much less code, and denoted in a way that transparently and unambiguously ties the data to the relevant item in the UI.
 
@@ -231,14 +231,14 @@ The most important methods provided by `LocalStorageJSONModel` are:
     onUndoButtonPressed: function(){
       var shoppingListModel = this.getShoppingListModel();
       shoppingListModel.loadFromStorage();
-    },
+    }
 ```
 * `saveToStorage()`: stores the model data to the browser storage. In the sample application, the Save button action is implemented by calling the `saveToStorage()` method.
 ```javascript
     onSaveButtonPressed: function(){
       var shoppingListModel = this.getShoppingListModel();
       shoppingListModel.saveToStorage();
-    },
+    }
 ```
 * `deleteFromStorage()`: permanently removes the data from the local storage. Use this if you're sure the application will not need any of the currently stored data anymore.
 * `isDirty()`: returns a boolean that indicates whether the current model state is different from what is stored. If it returns true, it means the current state of the model is different from the stored state. Note that you can also use the `dirtyStateChanged` event to get notified of a change in the dirty state.
@@ -262,9 +262,9 @@ The `LocalStorageJSONModel` provides these events:
 * `dirtyStateChange`: this event has two parameters, `isDirty` to indicate whether the model is now dirty and `wasDirty`, indicating whether the model was dirty prior to the latest change.
 The sample application uses this event to determine whether to enable or disable the Save and Undo buttons:
 ```javascript
-      shoppingListModel.attachDirtyStateChange(function(event){
-        this.dirtyStateChanged(event.getParameters());
-      }, this);
+    shoppingListModel.attachDirtyStateChange(function(event){
+      this.dirtyStateChanged(event.getParameters());
+    }, this);
 ```
 and
 ```javascript
