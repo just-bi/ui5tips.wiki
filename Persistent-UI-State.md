@@ -50,7 +50,7 @@ If you now refresh the browser window (or even close the browser alltogether) an
 # Using the [`LocalStorageJSONModel`] to manage UI State
 The UI State behavior is the result of binding all the relevant properties of the UI to a [`LocalStorageJSONModel`](https://github.com/just-bi/ui5tips/wiki/LocalStorageJSONModel). 
 
-The model is declared in sample application's the ['manifest.json'](https://github.com/just-bi/ui5tips/blob/main/uistate/manifest.json), so it's instantiated automatically as the application starts, and becomes available throughout the application as `uistate`.
+The model is declared in sample application's ['manifest.json'](https://github.com/just-bi/ui5tips/blob/main/uistate/manifest.json), so it's instantiated automatically as the application starts, and becomes available throughout the application as `uistate`.
 ```json
   "uistate": {
     "type": "ui5tips.utils.LocalStorageJSONModel",
