@@ -13,7 +13,6 @@ In this tip we will explain a way to achieve this, and in a way that does not re
 # Sample Application
 The sample application for this tip is in the [`uistate`](https://github.com/just-bi/ui5tips/tree/main/uistate). Simply expose the contents of the directory with your webserver and use your browser to navigate to `index.html`. A screenshot is shown below:
 
-![Screenshot of the UI State App](https://github.com/just-bi/ui5tips/blob/main/uistate/images/screenshot.png?raw=true)
 
 The application has the following features:
 * A [Main page](https://github.com/just-bi/ui5tips/tree/main/uistate/components/mainpage) with a splitter [`sap.ui.layout.Splitter`](https://openui5.hana.ondemand.com/api/sap.ui.layout.Splitter)
