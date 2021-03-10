@@ -12,17 +12,17 @@ However, not all ui state is about navigation. For example, the user may collaps
 In this tip we will explain a way to achieve this, and in a way that does not require any specific application code. It can all 
 
 # Sample Application
-The sample application for this tip is in the [`uistate`](https://github.com/just-bi/ui5tips/tree/main/uistate). Simply expose the contents of the directory with your webserver and use your browser to navigate to `index.html`. A screenshot is shown below:
+The sample application for this tip is in the [`uistate`](https://github.com/just-bi/ui5tips/tree/main/uistate) directory. Simply expose the contents of the directory with your webserver and use your browser to navigate to `index.html`. A screenshot is shown below:
 
 ![Screenshot of the UI State App](https://github.com/just-bi/ui5tips/blob/main/uistate/images/screenshot.png?raw=true)
 
 ## Sample Application Features
 The application has the following features:
-* A [Main page](https://github.com/just-bi/ui5tips/tree/main/uistate/components/mainpage) with a splitter [`sap.ui.layout.Splitter`](https://openui5.hana.ondemand.com/api/sap.ui.layout.Splitter)
+* A [Main page](https://github.com/just-bi/ui5tips/tree/main/uistate/components/mainpage) with a splitter ([`sap.ui.layout.Splitter`](https://openui5.hana.ondemand.com/api/sap.ui.layout.Splitter))
 * On the left, a [Sidebar](https://github.com/just-bi/ui5tips/tree/main/uistate/components/sidebar) with a [`sap.ui.table.Table`](https://openui5.hana.ondemand.com/api/sap.ui.table.Table) showing the Name and Country of a list of companies.
 * On the right, a [Detail page](https://github.com/just-bi/ui5tips/tree/main/uistate/components/detailpage).
 
-Users can choose a company in the sidebar and select it, and then the company will be shown in more detail in the Detail Page.
+Users can click on a company in the sidebar to select it, and then the company will be shown in more detail in the Detail Page.
 
 The Detail Page has some features of its own:
 * In the top, there's a [`sap.m.Panel`](https://openui5.hana.ondemand.com/api/sap.m.Panel) which shows the Company Name as title. The Panel is [`expandable`](https://openui5.hana.ondemand.com/api/sap.m.Panel#methods/getExpandable) and [`expanded`](https://openui5.hana.ondemand.com/api/sap.m.Panel#methods/getExpanded) by default. Inside the panel we can see the company's phone number.
@@ -50,7 +50,7 @@ If you now refresh the browser window (or even close the browser alltogether) an
 # Using the [`LocalStorageJSONModel`] to manage UI State
 The UI State behavior is the result of binding all the relevant properties of the UI to a [`LocalStorageJSONModel`](https://github.com/just-bi/ui5tips/wiki/LocalStorageJSONModel). 
 
-The model is declared in sample application's ['manifest.json'](https://github.com/just-bi/ui5tips/blob/main/uistate/manifest.json), so it's instantiated automatically as the application starts, and becomes available throughout the application as `uistate`.
+The model is declared in sample application's [`manifest.json`](https://github.com/just-bi/ui5tips/blob/main/uistate/manifest.json), so it's instantiated automatically as the application starts, and becomes available throughout the application as `uistate`.
 ```json
   "uistate": {
     "type": "ui5tips.utils.LocalStorageJSONModel",
@@ -169,7 +169,7 @@ Let's compare this to the ui tree of the detail page, which is defined in [`Deta
 ```
 While we refer to it as detail page, the actual UI component that is used to implement it is a [`sap.ui.layout.FixFlex`](https://openui5.hana.ondemand.com/api/sap.ui.layout.FixFlex). But it might just as well have been another type of container, like, say, a [`sap.m.Page`](https://openui5.hana.ondemand.com/api/sap.m.Page). Another example might be the tabs. In this sample application we chose the [`sap.m.IconTabBar`](https://openui5.hana.ondemand.com/api/sap.m.IconTabBar) and in the future we might change that to the [`sap.m.TabContainer`](https://openui5.hana.ondemand.com/api/sap.m.TabContainer). While these are functionally similar components, certain details, like property names and aggregation names might be different. 
 
-During normal application development, changing and rewriting the UI, swapping out particular containers for other types of containers is quite common, often retaining all or at least most of the functional aspects of the existing app. If our template would mimic the UI structure too closely, we would have to modify our template also, and often without any real benefit. So the recommendation here is to make sure the template is organized according to functionality, not to the exact details of the UI tree.
+During normal application development, changing and rewriting the UI, swapping out particular containers for other types of containers is quite common. Often, much of the functional aspects are retained and expanded, even though the details of the implementation and choice and structuring of UI components may be quite different. If our template would mimic the UI structure too closely, we would have to modify our template also, and often without any real benefit. So the recommendation here is to make sure the template is organized according to functionality, not to the exact details of the UI tree.
 
 ## Managing Binding Paths with Element Binding
 Once you settle for a hierarchical template structure, the problem arises of how to deal with the paths. For example, consider the selected tab in the the detail page: 
@@ -201,7 +201,7 @@ To understand this feature fully it's best to first look at the component that s
 ```
 Note how the [`binding` property](https://openui5.hana.ondemand.com/api/sap.ui.core.Element#methods/getElementBinding) on the [`sap.m.App`](https://openui5.hana.ondemand.com/api/sap.m.App) is bound to `uistate>/appSettings`. What this means is that relative bindings for the `uistate` model that occur on that component itself, but also to any components that are nested within it, will be resolved against `uistate>/appSettings`.
 
-[MainPage.view.xml](https://github.com/just-bi/ui5tips/blob/main/uistate/components/mainpage/MainPage.view.xml) is nested inside the [sap.m.App]. If we look at that:
+[MainPage.view.xml](https://github.com/just-bi/ui5tips/blob/main/uistate/components/mainpage/MainPage.view.xml) is nested inside the `sap.m.App`. If we look at that:
 ```xml
   <m:Page title="UIState App">
     ...
@@ -221,4 +221,4 @@ In `App.view.xml`, the binding was to `uistate>/appSettings`. If we resolve `uis
 
 If you look back at the earlier example of [`DetailPage.view.xml`](https://github.com/just-bi/ui5tips/blob/main/uistate/components/detailpage/DetailPage.view.xml), we notice that its top `sap.layout.FixFlex` component was bound to `uistate>detailpage`, effectively letting all relative bindings to the `uistate` model inside it to be resolved to `uistate>/appSettings/detailpage`.
 
-Of course, element does not only let you use shorter paths, using them consitently will also make it much easier to maintain the structure of the template. Whenever there is a radical change of structure, you should be able to rewire the element bindings without having to change each and every property individually.
+Of course, element binding does not only let you use shorter paths, using them consitently will also make it much easier to maintain the structure of the template. Whenever there is a radical change of structure, you should be able to rewire the element bindings without having to change each and every property individually.
