@@ -30,6 +30,9 @@ This demonstrates that the application is capable of persisting the saved shoppi
 
 In addition to the persistence the application also provides a simple, one level undo action. Whenever you make a modification to the list, either by adding a new item, removing an item, or modifying the quantity of an item, both the Save and the Undo button will become enabled. We already demonstrated the Save button action. Hitting the Undo action button will restore the contents of the shopping list with whatever was available in the Storage, restoring the contents of the list to the previously saved state.
 
+You can use your browser to inspect the local storage. It might look something like this:
+![Screenshot of the Shopping List sample application to illustrate the local storage model.](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/images/Inspect-localstorage.png?raw=true)
+
 In the remainder of this tip we will discuss how these features were build by combinding two classes in the ui5 framework - the `sap.ui.util.Storage` utility and the `sap.ui.model.json.JSONModel`.
  
 # `sap.ui.util.Storage` utility
@@ -116,8 +119,8 @@ Some examples include:
     press="onCartButtonPressed"
   />
   ...
-(This example says: call the `getShoppingCartRowActionIconSource` method to obtain an icon, depending on the current product from the product model and all the items in the shopping list model.)
 ```
+(This example says: call the `getShoppingCartRowActionIconSource` method to obtain an icon, depending on the current product from the product model and all the items in the shopping list model.)
 * In [`ShoppingList.fragment.xml`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/components/mainpage/ShoppingList.fragment.xml), the state of the Submit and Clear buttons is enabled depending upon whether the shopping list has any items:
 ```xml
   ...
@@ -219,7 +222,3 @@ function(
   return controller;
 });
 ```
-
-## Instantiating the `LocalStorageJSONModel` from the `manifest.json`
-
-The sample app does 
