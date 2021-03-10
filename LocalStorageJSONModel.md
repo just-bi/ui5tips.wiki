@@ -30,7 +30,8 @@ This demonstrates that the application is capable of persisting the saved shoppi
 
 In addition to the persistence the application also provides a simple, one level undo action. Whenever you make a modification to the list, either by adding a new item, removing an item, or modifying the quantity of an item, both the Save and the Undo button will become enabled. We already demonstrated the Save button action. Hitting the Undo action button will restore the contents of the shopping list with whatever was available in the Storage, restoring the contents of the list to the previously saved state.
 
-You can use your browser to inspect the local storage. It might look something like this:
+You can use your browser to inspect the local storage. It might look something like this: 
+
 ![Screenshot of the Shopping List sample application to illustrate the local storage model.](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/images/Inspect-localstorage.png?raw=true)
 
 In the remainder of this tip we will discuss how these features were build by combinding two classes in the ui5 framework - the `sap.ui.util.Storage` utility and the `sap.ui.model.json.JSONModel`.
@@ -195,7 +196,7 @@ This data is passed as first argument to the `LocalStorageJSONModel` constructor
 * `object template`: (optional) an object that will be used as template data for the model. 
 
 ## Instantiating the `LocalStorageJSONModel` directly
-You can simply import the `LocalStorageJSONModel` in your ui5 classes, (for example, in a controller), and call its constructor to create an instance:
+Of course, you can also import the class into your in your ui5 classes (for example, in a controller) and call its constructor to create an instance:
 
 ```javascript
 sap.ui.define([
@@ -222,3 +223,44 @@ function(
   return controller;
 });
 ```
+# Key Methods
+The most important methods provided by `LocalStorageJSONModel` are:
+
+* `loadFromStorage(template)`: populates the model with the data persisted in the storage. If the `template` argument is specified, then the data from the storage is patched with the data in the template. (For more details, see the next section about model initialization and the template). In the sample application, the Undo button action is implemented by calling `loadFromStorage()`. 
+* `saveToStorage()`: stores the model data to the browser storage. In the sample application, the Save button action is implemented by calling the `saveToStorage()` method.
+* `deleteFromStorage()`: permanently removes the data from the local storage. Use this if you're sure the application will not need any of the currently stored data anymore.
+* `isDirty()`: returns a boolean that indicates whether the current model state is different from what is stored. If it returns true, it means the current state of the model is different from the stored state. Note that you can also use the `dirtyStateChanged` event to get notified of a change in the dirty state.
+
+## Template and Model initialization
+As part of model initialization, whatever data the browser had associated with the `storagePrefix` is retrieved. 
+
+If a `template` is specified, then the data retrieved from the storage is patched with the template and the resulting data structure is immediately saved to the storage. This provide a basic method to evolve the structure of the model and pre-populate it with any defaults. 
+
+The patching of the data occurs non-destructively: only those paths in the template that do not exist already in the stored data structure will be added. 
+
+If you need it, you can always apply more advanced patching schemes after instantiation, but in many cases, this built-in behavior will suffice to update and upgrade the model structure as your application grows and gets more features.
+
+You can use the following methods to work with the template:
+* `getTemplateData()`: retrieve the template passed to the constructor. 
+* `resetToTemplate()`: repopulates the model with the template. Any data stored in the model will be lost.
+* `updateDataFromTemplate(data, template)`: utility method that is used to patch the `data` argument with the `template` argument. It returns a object that represents the merge of the `data` argument and the `template` argument.
+
+# Events
+The `LocalStorageJSONModel` provides these events:
+* `dirtyStateChange`: this event has two parameters, `isDirty` to indicate whether the model is now dirty and `wasDirty`, indicating whether the model was dirty prior to the latest change.
+The sample application uses this event to determine whether to enable or disable the Save and Undo buttons:
+```javascript
+      shoppingListModel.attachDirtyStateChange(function(event){
+        this.dirtyStateChanged(event.getParameters());
+      }, this);
+```
+and
+```javascript
+    dirtyStateChanged: function(parameters){
+      var isDirty = parameters.isDirty;
+      this.byId('saveButton').setEnabled(isDirty);
+      this.byId('undoButton').setEnabled(isDirty);
+    },
+```
+The following events can be used to keep track of the model state:
+* `attachDirtyStateChange(data, handler, listener)`: attach a `handler` function to get notifications of a change in the dirty state. If a some change is made that causes a difference between the stored data and the model data, this event is fired and the `handler` is called in the scope of the `listener`, and gets passed the application specific payload `data`.
