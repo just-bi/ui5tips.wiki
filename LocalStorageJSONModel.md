@@ -283,4 +283,10 @@ The following events can be used to keep track of the model state:
 * `attachDirtyStateChange(data, handler, listener)`: attach a `handler` function to get notifications of a change in the dirty state. If a some change is made that causes a difference between the stored data and the model data, this event is fired and the `handler` is called in the scope of the `listener`, and gets passed the application specific payload `data`.
 
 ## Autosave
-The sample application controls when the model data will be persisted to local storage by calling `saveToStorage()` explicitly. But there are also use cases where you simply want the storage to always reflect the state the model
+The sample application controls when the model data will be persisted to local storage by calling `saveToStorage()` explicitly. But there are also use cases where you simply want the storage to always reflect the state of the model, or at least, track it as closely as possible. The [persistence of UI state](https://github.com/just-bi/ui5tips/wiki/Persistent-UI-State) is such a case, and for these scenarios the `LocalStorageJSONModel` supports an automatic save feature.
+
+Autosave works by monitoring the state of the model, and then saving to the storage whenever a change is detected. While saving to storage should generally be pretty fast, it is a blocking operation. So rather than always explicitly persisting after a change occurs, we simply buffer the change events with the [`bufferedEventHandler`](https://github.com/just-bi/ui5tips/wiki/bufferedEventHandler) and persist the data to storage some time after the occurrence of the last change event.
+
+To use the autosave feature, simply pass a positive value for the `autoSaveTimeout` property when you instantiate the model.
+
+You can also get or set the value of the `autoSaveTimeout` property after model construction by calling the `getAutoSaveTimeout()` and `setAutoSaveTimeout()` methods respectively.
