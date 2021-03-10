@@ -61,7 +61,7 @@ For example, both the Product List and the Shopping List are each managed by the
   ...
 ```
 
-The model can be observed by listening to its events, and this allows different parts of the application to react whenever something interesting happens to the state of the model - i.e. when its data is manipulated. For example, in [`MainPage.controller.js`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/components/mainpage/MainPage.controller.js), an even handler is attached to listen to the Shopping list's `dirtyStateChange` and `propertyChange` events, which in turn control certain aspects of the screen logic, such as enabling and disabling the Save and Undo buttons:
+The model can be observed by listening to its events, and this allows different parts of the application to react whenever something interesting happens to the state of the model - i.e. when its data is manipulated. For example, in [`MainPage.controller.js`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/components/mainpage/MainPage.controller.js), an event handler is attached to listen to the Shopping list's `dirtyStateChange` and `propertyChange` events, which in turn control certain aspects of the screen logic, such as enabling and disabling the Save and Undo buttons:
 ```javascript
   ...,
   initShoppingListModelHandlers: function(){
