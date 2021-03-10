@@ -106,7 +106,7 @@ Some examples include:
   ...
 ```
 (This example basically says: create a row in the shopping list for each item in the shopping list model)
-* The Product List's row action shows a full or empty shopping cart, depending upon whether the product is already in the shopping list. This is achieved in [`Products.fragment.xml`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/components/mainpage/Products.fragment.xml) with databinding, which passes the current product and the items from the shopping list to the controller's `getShoppingCartRowActionIconSource` formatter function: 
+* The icon of the Product List's row action shows a full or empty shopping cart, depending upon whether the product is already in the shopping list. This is achieved in [`Products.fragment.xml`](https://github.com/just-bi/ui5tips/blob/main/localstoragejsonmodel/components/mainpage/Products.fragment.xml) with databinding. Note the expression in the icon property of the row action: it passes the current product and the items from the shopping list to the controller's `getShoppingCartRowActionIconSource` formatter function: 
 ```xml
   ...
   <table:RowActionItem
