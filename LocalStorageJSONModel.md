@@ -226,8 +226,20 @@ function(
 # Key Methods
 The most important methods provided by `LocalStorageJSONModel` are:
 
-* `loadFromStorage(template)`: populates the model with the data persisted in the storage. If the `template` argument is specified, then the data from the storage is patched with the data in the template. (For more details, see the next section about model initialization and the template). In the sample application, the Undo button action is implemented by calling `loadFromStorage()`. 
+* `loadFromStorage(template)`: populates the model with the data persisted in the storage. If the `template` argument is specified, then the data from the storage is patched with the data in the template. (For more details, see the next section about model initialization and the template). In the sample application, the Undo button action is implemented by calling `loadFromStorage()`:
+```javascript
+    onUndoButtonPressed: function(){
+      var shoppingListModel = this.getShoppingListModel();
+      shoppingListModel.loadFromStorage();
+    },
+```
 * `saveToStorage()`: stores the model data to the browser storage. In the sample application, the Save button action is implemented by calling the `saveToStorage()` method.
+```javascript
+    onSaveButtonPressed: function(){
+      var shoppingListModel = this.getShoppingListModel();
+      shoppingListModel.saveToStorage();
+    },
+```
 * `deleteFromStorage()`: permanently removes the data from the local storage. Use this if you're sure the application will not need any of the currently stored data anymore.
 * `isDirty()`: returns a boolean that indicates whether the current model state is different from what is stored. If it returns true, it means the current state of the model is different from the stored state. Note that you can also use the `dirtyStateChanged` event to get notified of a change in the dirty state.
 
