@@ -93,15 +93,13 @@ Apart from these explicitly assigned icons, the renderer classes of various UI5 
 
 As we will see in the following sections, the `font-family` is just the underlying medium that allows the UI5 framework to render icons. The details of how a particular control renderer renders its structural icons can still vary a bit, and we'll need to figure out how a particular control renders its icons before we can change them.
 
-## Changing the `sap.ui.table.TreeTable` icons
+# How `sap.ui.table.TreeTable` renders the collapse/expand icons
 
-The `sap.ui.table.TreeTable` renderer takes a straightforward approach to rendering icons.
-
-Changing the icons for the [`sap.ui.table.TreeTable`](https://openui5.hana.ondemand.com/api/sap.ui.table.TreeTable) is most straightforward. If you open one of the [standard UI5 TreeTable samples](https://openui5.hana.ondemand.com/entity/sap.ui.table.TreeTable/sample/sap.ui.table.sample.TreeTable.JSONTreeBinding), and right click the expand/collapse icon to inspect it (for example, with the Chrome developer tools), then you might see something like this:
+The `sap.ui.table.TreeTable` renderer takes a straightforward approach to rendering the collapse/expand icons. If you open one of the [standard UI5 TreeTable samples](https://openui5.hana.ondemand.com/entity/sap.ui.table.TreeTable/sample/sap.ui.table.sample.TreeTable.JSONTreeBinding), and right click the expand/collapse icon to inspect it (for example, with the Chrome developer tools), then you might see something like this:
 
 ![Inspecting the sap.ui.table.TreeTable expand/collapse icon with chrome developer tools](https://github.com/just-bi/ui5tips/blob/main/expandcollapse/images/TreeTableIconStandard.png?raw=true)
 
-The renderer has written a `<span>` element with a `sapUiTableTreeIcon` class:
+The `sap.ui.table.TreeTable` renderer has written a `<span>` element with a `sapUiTableTreeIcon` class:
 
 ```html
 <span 
@@ -140,6 +138,48 @@ When expanded, its:
 ```
 (You may recall that `\e1e2` is the character that corresponds to the [navigation-down-arrow icon](https://sapui5.hana.ondemand.com/sdk/test-resources/sap/m/demokit/iconExplorer/webapp/index.html#/overview/SAP-icons/?tab=grid&icon=navigation-down-arrow).)
 
-## Changing the `sap.m.Tree` icons
+This way, the `sap.ui.TreeTable` only needs to change the style class from `sapUiTableTreeIconNodeClosed` to `sapUiTableTreeIconNodeOpen` on the `<span>`, depending on the state of the rows state: the css magic will take care of rendering the right icon.
 
-## Changing the `sap.m.Panel` icons
+## Changing the expand/collapse icons for the `sap.ui.table.TreeTable`
+As we have just witnessed, the `sap.ui.table.TreeTable` uses separate classes for the collapse and expand icons. This makes it really quite simple to change the icons. We only have to write our own rules for the `sapUiTableTreeIconNodeOpen::before` and `sapUiTableTreeIconNodeClosed::before` classes to mask the default ones, and assign the proper value for the `content` property:
+
+```css
+/**
+* sap.ui.table.TreeTable: better icons for expanded
+*/
+.sapUiTableTreeIcon.sapUiTableTreeIconNodeOpen::before {
+  content: '\e1d9';
+}
+/**
+* sap.ui.table.TreeTable: better icons for collapsed
+*/
+.sapUiTableTreeIcon.sapUiTableTreeIconNodeClosed::before {
+  content: '\e1da';
+}
+```
+(You will find similar rules in the [`ui5-customization-ui.tree.TreeTable.css`](https://github.com/just-bi/ui5tips/blob/main/expandcollapse/css/ui5-customization-ui.tree.TreeTable.css) provided by this ui5tip)
+
+The only thing we really need to think of when applying this stylesheet is that it is loaded after UI5 framework loads the CSS specific to the `ui.tree.TreeTable` control: if our CSS is loaded before the framework's CSS, then our rules will be masked by the framework's, and we want to do it exactly the other way around.
+
+To ensure that the framework's CSS for the `ui.tree.TreeTable` control is loaded before our custom CSS, simply include the `sap.ui.table` library in the `data-sap-ui-libs` property of the `<script>` element you use to load UI5. (see the [`index.html`](https://github.com/just-bi/ui5tips/blob/main/expandcollapse/index.html) for this tip):
+
+```html
+<script
+  id="sap-ui-bootstrap"
+  src="https://openui5.hana.ondemand.com/1.87.0/resources/sap-ui-core.js"
+  data-sap-ui-theme="sap_belize"
+  data-sap-ui-libs="sap.m, sap.ui.table"
+  data-sap-ui-bindingSyntax="complex"
+  data-sap-ui-compatVersion="edge"
+  data-sap-ui-preload="async"
+  data-sap-ui-resourceroots='{
+    "ui5tips": "./"
+  }'
+></script>
+```
+That's it! The screenshot below shows what the TreeTable looks like in this tip's sample app:
+
+![sap.ui.table.TreeTable with modified collapse/expand icons](https://github.com/just-bi/ui5tips/blob/main/expandcollapse/images/TreeTable-modified.png?raw=true)
+# How `sap.m.Tree` renders the collapse/expand icons
+
+# How `sap.m.Panel` renders the collaps/expand icons
