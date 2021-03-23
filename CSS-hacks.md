@@ -5,3 +5,4 @@ But sometimes, a little css can improve the look, and sometimes the feel of cert
 Examples in this category include:
 
 * [TabContainerItem Close Button](./CSS-hacks:-TabContainerItem-close-buttons): suppress the close buttons on the `sap.m.TabContainerItem`
+* [Expand/Collapse Buttons](./CSS hacks: Collapse and Expand Icons): change the expand/collapse icons for `sap.m.Panel`, `sap.m.Tree`, and `sap.ui.table.TreeTable`.
