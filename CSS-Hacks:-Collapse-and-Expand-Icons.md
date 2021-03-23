@@ -48,9 +48,7 @@ While I don't really have a problem with these icons, some of our users had a pr
 
 ![UI5 Expand icon](https://github.com/just-bi/ui5tips/blob/main/expandcollapse/images/expand.png?raw=true)
 
-and 
-
-* [collapse](https://sapui5.hana.ondemand.com/sdk/test-resources/sap/m/demokit/iconExplorer/webapp/index.html#/overview/SAP-icons/?tab=grid&icon=expand&search=collapse) icons instead. 
+* [collapse](https://sapui5.hana.ondemand.com/sdk/test-resources/sap/m/demokit/iconExplorer/webapp/index.html#/overview/SAP-icons/?tab=grid&icon=expand&search=collapse) 
 
 ![UI5 Expand icon](https://github.com/just-bi/ui5tips/blob/main/expandcollapse/images/collapse.png?raw=true)
 
@@ -58,10 +56,50 @@ Going by their name, it's a bit of a mystery to me why they weren't used by UI5 
 
 # CSS to change the icons
 
-You cannot write a single
+We prepared a separate CSS file for each of the aforementioned UI5 controls, and included them into the app via the [`manifest.json`](https://github.com/just-bi/ui5tips/blob/main/expandcollapse/manifest.json):
+
+```javascript
+"resources": {
+  "css": [
+    { "uri": "css/ui5-customization-m.Panel.css" },
+    { "uri": "css/ui5-customization-m.TabContainer.css" },
+    { "uri": "css/ui5-customization-m.Tree.css" },
+    { "uri": "css/ui5-customization-ui.tree.TreeTable.css" }
+  ]
+}
+```
+
+## How UI renders icons
+Before we discuss how to apply the css to change the icons, it's useful to understand how UI5 icon rendering works. 
+
+In general, UI5 uses icon fonts. The UI5 framework loads a `library.css` stylesheet, which has a `@font-face` rule like this: 
+
+```css
+@font-face {
+    font-family: "SAP-icons";
+    src: url('../base/fonts/SAP-icons.woff2') format('woff2'),
+         url('../base/fonts/SAP-icons.woff') format('woff'),
+         url('../base/fonts/SAP-icons.ttf') format('truetype'),
+         local('SAP-icons');
+    font-weight: normal;
+    font-style: normal
+}
+```
+This binds the name `SAP-icons` to the font resource, and will ensure that whenever a HTML element is assigned the `font-family: "SAP-icons"` css property, it will render whatever text it contains with glyphs from that font. 
+
+Now, when using the UI5 javascript API, you don't actually ever have to deal with these details at this level. Rather, if you ever need to assign an icon explicitly, for example, when using a [`sap.ui.core.Icon`](https://openui5.hana.ondemand.com/api/sap.ui.core.Icon) control, you can assign a custom icon uri using the sap-icon protocol, which maps more or less reasonable icon names to the glyph that depicts the desired icon. (You can read more about the sap-icon uri protocol in [the Icon topic of the SAP UI5 walkthrough](https://sapui5.hana.ondemand.com/#/topic/776f7352807e4f82b18176c8fbdc0c56))
+
+Apart from these explicitly assigned icons, the renderer classes of various UI5 controls will write out the required HTML code for the icons that just happen to be fixed to it. Let's call these structural icons.
+
+For example, there is no property that allows you to change the icon that a `sap.m.Panel` uses for its exapand/collapse button - that's just part of how the Panel happens to be coded - it's part of its structure.
+
+As we will see in the following sections, the `font-family` is just the underlying medium that allows the UI5 framework to render icons. The details of how a particular control renderer renders its structural icons can still vary a bit, and we'll need to figure out how a particular control renders its icons before we can change them.
 
 ## Changing the `sap.ui.table.TreeTable` icons
 
+
+
+Changing the icons for the [`sap.ui.table.TreeTable`](https://openui5.hana.ondemand.com/api/sap.ui.table.TreeTable) is most straightforward, 
 ## Changing the `sap.m.Tree` icons
 
 ## Changing the `sap.m.Panel` icons
