@@ -40,7 +40,7 @@ Let's take a look at the standard icons that UI5 renders for the expand/collapse
 
 ![UI5 Down arrow icon](https://github.com/just-bi/ui5tips/blob/main/expandcollapse/images/down-arrow.png?raw=true)
 
-# Propsed Icons
+# Proposed Icons
 
 While I don't really have a problem with these icons, some of our users had a problem recognizing the collapse/expand functionality for Panels. We looked a bit around in [the UI5 Icon explorer](https://openui5.hana.ondemand.com/test-resources/sap/m/demokit/iconExplorer/webapp/index.html) and decided we'd rather use these icons instead: 
 
