@@ -69,8 +69,8 @@ We prepared a separate CSS file for each of the aforementioned UI5 controls, and
 }
 ```
 
-## How UI renders icons
-Before we discuss how to apply the css to change the icons, it's useful to understand how UI5 icon rendering works. 
+## How UI5 renders icons
+Before we discuss how to apply the CSS to change the icons, it's useful to understand how UI5 icon rendering works. 
 
 In general, UI5 uses icon fonts. The UI5 framework loads a `library.css` stylesheet, which has a `@font-face` rule like this: 
 
@@ -180,6 +180,126 @@ To ensure that the framework's CSS for the `ui.tree.TreeTable` control is loaded
 That's it! The screenshot below shows what the TreeTable looks like in this tip's sample app:
 
 ![sap.ui.table.TreeTable with modified collapse/expand icons](https://github.com/just-bi/ui5tips/blob/main/expandcollapse/images/TreeTable-modified.png?raw=true)
-# How `sap.m.Tree` renders the collapse/expand icons
 
 # How `sap.m.Panel` renders the collaps/expand icons
+Let's take a look at how the [`sap.m.Panel`](https://openui5.hana.ondemand.com/api/sap.m.Panel) renders its collapse/expand icon. We can again open [UI5's own `sap.m.Panel` sample](https://openui5.hana.ondemand.com/entity/sap.m.Panel/sample/sap.m.sample.PanelExpanded) and use our browser's develpoment tools to inspect the page's HTML code:
+
+![Inspecting sap.m.Panel's standard expand/collapse icon](https://github.com/just-bi/ui5tips/blob/main/expandcollapse/images/PanelIconStandard.png?raw=true). 
+
+Just like the `sap.ui.table.TreeTable` we discussed in the previous section, the `sap.m.Panel` renders a `<span>` element for the icon, which is assigned a CSS class to mark it as the icon, and wich is bound to the icon font face:
+
+```html
+<span 
+  data-sap-ui-icon-content="" 
+  class="sapUiIcon sapUiIconMirrorInRTL sapMBtnCustomIcon sapMBtnIcon sapMBtnIconLeft" 
+  style="font-family: 'SAP\2dicons';"
+></span>
+```
+And, just like for the `sap.ui.table.TreeTable`, there is a CSS rule to select the `::before` pseudo-class, which has the `content` property to insert the appropriate character that corresponds to the glyph.
+```css
+.sapUiIcon::before {
+    content: attr(data-sap-ui-icon-content);
+    speak: none;
+    font-weight: normal;
+    -webkit-font-smoothing: antialiased;
+}
+```
+There are some remarkable differences too with respect to the `sap.ui.tree.TreeTable` example. 
+
+In this case, there are no separate classes corresponding to the collapsed/expanded state of the Panel. Instead, the `content` property of the `.sapUiIcon::before` pseudo-class uses the value of the elements `data-sap-ui-icon-content` attribute. It will render whatever text is in the elements `data-sap-ui-icon-content` attribute.
+
+If you check the code for the `<span>`, you'll note the `data-sap-ui-icon-content` has been assigned some text, which is rendered as a so-called .notdef glyph, both in the developer tools and here on the page. (The [.notdef glyph](https://www.high-logic.com/fontcreator/manual11/recommendedglyphs.html) is the "boxed question mark"). 
+
+You can copy the text from the `data-sap-ui-icon-content` attribute in the browser tools and paste it in a hex editor, or in a javascript string to figure out what its character code is, for example:
+```javascript
+// decimal: 57839
+"".charCodeAt(0)
+
+// hex: 0xE1EF
+("".charCodeAt(0)).toString(16)
+```
+![Inspecting the value of the data-sap-ui-icon-content attribute](https://github.com/just-bi/ui5tips/blob/main/expandcollapse/images/charcode.png?raw=true)
+
+It turns out that this corresponds to UI5's [slim-arrow-down](https://sapui5.hana.ondemand.com/sdk/test-resources/sap/m/demokit/iconExplorer/webapp/index.html#/overview/SAP-icons/?tab=grid&icon=slim-arrow-down) icon, which has a similar appearance to the down-arrow icon.
+
+If you collapse the panel and inspect it again, you'll notice that the value of the `data-sap-ui-icon-content` is now `0xE1ED`, which corresponds to UI5's [slim-arrow-right](https://sapui5.hana.ondemand.com/sdk/test-resources/sap/m/demokit/iconExplorer/webapp/index.html#/overview/SAP-icons/?tab=grid&icon=slim-arrow-right) icon.
+
+## Changing the expand/collapse icons for the `sap.m.Panel`
+Now, it's clear that we cannot simply mask the existing classes in the same way we did in the `sap.ui.tree.TreeTable` case. The reason is that in this case the icon is driven directly by an attribute value, not by change of style class. 
+
+Since the icon is so clearly driven by the value of the attribute, your initial hunch might be to somehow change the value that is written out to the HTML. But this would involve rewriting or overriding the `sap.m.Panel` or its renderer, and we're not quite prepared to do that just to change the icon.
+
+But, there is a way.
+
+What we can do is write some rules that match the `<span>` depending on the value of the `data-sap-ui-icon-content` attribute. And if we can match a CSS selector based on the attribute value, we can simply write out a `content` property with the desired character instead. This works as long as we know what values the attribute will have, which is of course the case here, as there will only be 2 different values, corresponding to the collapsed or expanded state of the panel.
+
+This is what it looks like in [`ui5-customization-m.Panel.css`](https://github.com/just-bi/ui5tips/blob/main/expandcollapse/css/ui5-customization-m.Panel.css):
+
+```css
+/*
+  sap.m.Panel better expanded button. 
+
+  The value in the predicate for data-sap-ui-icon-content may not render correctly,
+  but this is decimal 57839, or 0xE1EF, which corresponds to UI5's "slim-arrow-down" icon
+  (https://sapui5.hana.ondemand.com/sdk/test-resources/sap/m/demokit/iconExplorer/webapp/index.html#/overview/SAP-icons/?tab=grid&icon=slim-arrow-down)
+  
+*/
+div.sapMPanel.sapMPanelExpandable > div > span[data-sap-ui-icon-content=].sapUiIcon::before {
+  content: '\e1d9';
+}
+
+/*
+  sap.m.Panel better collapse button
+  
+  The value in the predicate for data-sap-ui-icon-content may not render correctly,
+  but this is decimal 57837, or 0xE1ED, which corresponds to UI5's "slim-arrow-right" icon
+  (https://sapui5.hana.ondemand.com/sdk/test-resources/sap/m/demokit/iconExplorer/webapp/index.html#/overview/SAP-icons/?tab=grid&icon=slim-arrow-down)
+*/
+div.sapMPanel.sapMPanelExpandable > div > span[data-sap-ui-icon-content=].sapUiIcon::before {
+  content: '\e1da';
+}
+```
+Note the `span[data-sap-ui-icon-content=].sapUiIcon::before` is the essential bit that allows us to react to a specific icon value. The selector part before is there to ensure the rule will only apply to the expand/collapse button of a Panel, and not to some random other control's icon.
+
+And, here's what it looks like in the sample app: 
+
+![sap.m.Panel with modified expand/collapse icons.](https://github.com/just-bi/ui5tips/blob/main/expandcollapse/images/Panel-modified.png?raw=true)
+
+# How `sap.m.Tree` renders the collapse/expand icons
+The `sap.m.Tree` uses exactly the same mechanism to render the icons as the `sap.m.Panel` does - the character that corresponds to the appropriate icon glyph is written to a `data-sap-ui-icon-content`, and the value of the attribute is rendered against the icon font's font face. The only difference with the Panel is that the `sap.m.Tree` uses the [navigation-right-arrow](https://sapui5.hana.ondemand.com/sdk/test-resources/sap/m/demokit/iconExplorer/webapp/index.html#/overview/SAP-icons/?tab=grid&icon=navigation-right-arrow) and [navigation-down-arrow](https://sapui5.hana.ondemand.com/sdk/test-resources/sap/m/demokit/iconExplorer/webapp/index.html#/overview/SAP-icons/?tab=grid&icon=navigation-down-arrow) icons, just like the `sap.ui.table.TreeTable` did. 
+
+Apart from that, we also need to ensure the first bit of the selectors are specific to the `sap.m.Tree`, which is similar to what we did for the `sap.m.Panel`. 
+
+This is what the CSS looks like in [ui5-customization-m.Tree.css](https://github.com/just-bi/ui5tips/blob/main/expandcollapse/css/ui5-customization-m.Tree.css):
+
+```css
+/**
+  sap.m.TreeItem : better icons for collapsed 
+
+  The value in the predicate for data-sap-ui-icon-content may not render correctly,
+  but this is decimal 57446, or 0xE066, which corresponds to UI5's "navigation-right-arrow" icon
+  (https://sapui5.hana.ondemand.com/sdk/test-resources/sap/m/demokit/iconExplorer/webapp/index.html#/overview/SAP-icons/?tab=grid&icon=navigation-right-arrow)
+
+*/
+
+li.sapMTreeItemBase > span[data-sap-ui-icon-content=].sapMTreeItemBaseExpander.sapUiIcon::before {
+  content: '\e1da';
+}
+
+
+/**
+  sap.m.TreeItem : better icons for expanded
+
+  The value in the predicate for data-sap-ui-icon-content may not render correctly,
+  but this is decimal 57826, or 0xE1E2, which corresponds to UI5's "navigation-down-arrow" icon
+  (https://sapui5.hana.ondemand.com/sdk/test-resources/sap/m/demokit/iconExplorer/webapp/index.html#/overview/SAP-icons/?tab=grid&icon=navigation-down-arrow)
+*/
+
+li.sapMTreeItemBase > span[data-sap-ui-icon-content=].sapMTreeItemBaseExpander.sapUiIcon::before {
+  content: '\e1d9';
+}
+```
+
+And this is what the Tree looks like in the sample app:
+
+![A sap.m.Tree with modified expand/collapse icons.](https://github.com/just-bi/ui5tips/blob/main/expandcollapse/images/Tree-modified.png?raw=true)
