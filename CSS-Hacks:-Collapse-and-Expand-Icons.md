@@ -32,7 +32,7 @@ The [`sap.ui.table.TreeTable`](https://openui5.hana.ondemand.com/api/sap.ui.tabl
 # A look at the icons
 Let's take a look at the standard icons that UI5 renders for the expand/collapse button:
 
-* When collapsed, the icon is the [navigation-right-arrow icon](https://sapui5.hana.ondemand.com/sdk/test-resources/sap/m/demokit/iconExplorer/webapp/index.html#/overview/SAP-icons/?tab=grid&icon=navigation-right-arrow) icon. This is what it looks like: 
+* When collapsed, the icon is the [navigation-right-arrow](https://sapui5.hana.ondemand.com/sdk/test-resources/sap/m/demokit/iconExplorer/webapp/index.html#/overview/SAP-icons/?tab=grid&icon=navigation-right-arrow) icon. This is what it looks like: 
 
 ![UI5 Right arrow icon](https://github.com/just-bi/ui5tips/blob/main/expandcollapse/images/right-arrow.png?raw=true)
 
@@ -89,17 +89,57 @@ This binds the name `SAP-icons` to the font resource, and will ensure that whene
 
 Now, when using the UI5 javascript API, you don't actually ever have to deal with these details at this level. Rather, if you ever need to assign an icon explicitly, for example, when using a [`sap.ui.core.Icon`](https://openui5.hana.ondemand.com/api/sap.ui.core.Icon) control, you can assign a custom icon uri using the sap-icon protocol, which maps more or less reasonable icon names to the glyph that depicts the desired icon. (You can read more about the sap-icon uri protocol in [the Icon topic of the SAP UI5 walkthrough](https://sapui5.hana.ondemand.com/#/topic/776f7352807e4f82b18176c8fbdc0c56))
 
-Apart from these explicitly assigned icons, the renderer classes of various UI5 controls will write out the required HTML code for the icons that just happen to be fixed to it. Let's call these structural icons.
-
-For example, there is no property that allows you to change the icon that a `sap.m.Panel` uses for its exapand/collapse button - that's just part of how the Panel happens to be coded - it's part of its structure.
+Apart from these explicitly assigned icons, the renderer classes of various UI5 controls will write out the required HTML code for the icons that just happen to be fixed to it. Let's call these structural icons. For example, there is no property that allows you to change the icon that a `sap.m.Panel` uses for its exapand/collapse button - that's just part of how the Panel happens to be coded - it's part of its structure.
 
 As we will see in the following sections, the `font-family` is just the underlying medium that allows the UI5 framework to render icons. The details of how a particular control renderer renders its structural icons can still vary a bit, and we'll need to figure out how a particular control renders its icons before we can change them.
 
 ## Changing the `sap.ui.table.TreeTable` icons
 
+The `sap.ui.table.TreeTable` renderer takes a straightforward approach to rendering icons.
 
+Changing the icons for the [`sap.ui.table.TreeTable`](https://openui5.hana.ondemand.com/api/sap.ui.table.TreeTable) is most straightforward. If you open one of the [standard UI5 TreeTable samples](https://openui5.hana.ondemand.com/entity/sap.ui.table.TreeTable/sample/sap.ui.table.sample.TreeTable.JSONTreeBinding), and right click the expand/collapse icon to inspect it (for example, with the Chrome developer tools), then you might see something like this:
 
-Changing the icons for the [`sap.ui.table.TreeTable`](https://openui5.hana.ondemand.com/api/sap.ui.table.TreeTable) is most straightforward, 
+![Inspecting the sap.ui.table.TreeTable expand/collapse icon with chrome developer tools](https://github.com/just-bi/ui5tips/blob/main/expandcollapse/images/TreeTableIconStandard.png?raw=true)
+
+The renderer has written a `<span>` element with a `sapUiTableTreeIcon` class:
+
+```html
+<span 
+  class="sapUiTableTreeIcon sapUiTableTreeIconNodeClosed" 
+  title="Expand Node" 
+  role="button" 
+  aria-expanded="false"
+></span>
+```
+
+The span does not actually contain any text - rather a css [`::before` pseudo class](https://developer.mozilla.org/en-US/docs/Web/CSS/::before) is used for that. This is also used to bind it to the `"SAP-icons"` font, using the `font-family` property - this ensures that element will render glyphs from the icon font:
+
+```css
+.sapUiTableGroupIcon::before, .sapUiTableTreeIcon::before {
+    font-family: "SAP-icons";
+    font-size: .75rem;
+    color: #0854a0;
+}
+``` 
+
+The actual text content that determines the icon is controlled through another rule, using another css class, which uses [the css `content` property](https://developer.mozilla.org/en-US/docs/Web/CSS/content) to write out the character that renders the appropriate icon from the font. 
+
+When collapsed, its:
+```css
+.sapUiTableTreeIcon.sapUiTableTreeIconNodeClosed::before {
+    content: '\e066';
+}
+```
+(You may recall that `\e066` is the character that corresponds to the [navigation-right-arrow icon](https://sapui5.hana.ondemand.com/sdk/test-resources/sap/m/demokit/iconExplorer/webapp/index.html#/overview/SAP-icons/?tab=grid&icon=navigation-right-arrow).)
+
+When expanded, its:
+```css
+.sapUiTableTreeIcon.sapUiTableTreeIconNodeOpen::before {
+    content: '\e1e2';
+}
+```
+(You may recall that `\e1e2` is the character that corresponds to the [navigation-down-arrow icon](https://sapui5.hana.ondemand.com/sdk/test-resources/sap/m/demokit/iconExplorer/webapp/index.html#/overview/SAP-icons/?tab=grid&icon=navigation-down-arrow).)
+
 ## Changing the `sap.m.Tree` icons
 
 ## Changing the `sap.m.Panel` icons
